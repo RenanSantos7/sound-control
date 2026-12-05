@@ -1,13 +1,13 @@
 ## Plano: Sound Control Android
 
-Construir do zero um aplicativo Android nativo em Kotlin para API 36+, começando por um protótipo técnico que valide overlay, permissões e serviço em primeiro plano no Android 16. Depois implementar onboarding, ciclo de vida da sobreposição, gestos e mídia, e fechar com testes automatizados e validação física estacionária. O repositório ainda não tem scaffold ou código Android.
+Construir do zero um aplicativo Android nativo em Kotlin para API 34+ (com `targetSdk` 36), começando por um protótipo técnico que valide overlay, permissões e serviço em primeiro plano no Android 14 e no Android 16. Depois implementar onboarding, ciclo de vida da sobreposição, gestos e mídia, e fechar com testes automatizados e validação física estacionária. O repositório ainda não tem scaffold ou código Android.
 
 ## Etapas
 
 ### Fase 1 — Fundação e viabilidade técnica
 
-1. Definir `applicationId`/namespace e criar projeto Android de módulo único com Kotlin, Gradle Wrapper e SDK 36; configurar `minSdk`, `targetSdk` e `compileSdk` para API 36 conforme o escopo.
-2. Criar uma tela/protótipo mínimo e validar em emulador Android 16 e ao menos um dispositivo físico: concessão de `SYSTEM_ALERT_WINDOW`, tipo de serviço em primeiro plano compatível com API 36 e regras atuais, overlay em `TYPE_APPLICATION_OVERLAY`, captura de toda a área tocável sem encaminhar eventos ao app de fundo, e acesso a sessões de mídia por `NotificationListenerService`/`MediaSessionManager`.
+1. Definir `applicationId`/namespace e criar projeto Android de módulo único com Kotlin, Gradle Wrapper e SDK 36; configurar `minSdk` para API 34 e `targetSdk`/`compileSdk` para API 36 conforme o escopo.
+2. Criar uma tela/protótipo mínimo e validar em emulador Android 14 (API 34), em emulador Android 16 (API 36) e ao menos um dispositivo físico: concessão de `SYSTEM_ALERT_WINDOW`, tipo de serviço em primeiro plano compatível com API 34+ e regras atuais, overlay em `TYPE_APPLICATION_OVERLAY`, captura de toda a área tocável sem encaminhar eventos ao app de fundo, e acesso a sessões de mídia por `NotificationListenerService`/`MediaSessionManager`.
 3. Gate: não avançar para os fluxos completos até confirmar a estratégia permitida para o serviço e demonstrar que o app de fundo não recebe toques enquanto a tela cheia estiver ativa. Registrar restrições ou ajustes necessários ao PRD.
 
 ### Fase 2 — Onboarding e permissões
@@ -31,7 +31,7 @@ Construir do zero um aplicativo Android nativo em Kotlin para API 36+, começand
 ### Fase 5 — Verificação e entrega
 
 13. Adicionar testes unitários para deadzone/eixo/bordas, limiar de faixa e unicidade do comando, degraus/limites de volume e seleção de sessão; testes de integração/instrumentação para permissões, ciclo de serviço, expandir/recolher e encerramento.
-14. Validar em API 36 com `gradlew.bat testDebugUnitTest`, `gradlew.bat connectedDebugAndroidTest` e `gradlew.bat assembleDebug` (executar da raiz após criar o wrapper). Executar roteiro manual estacionário em dispositivo físico, com ao menos dois players compatíveis, verificando bloqueio de toque, latência percebida, notificações, feedback háptico, limites, revogação e estabilidade de 120 minutos.
+14. Validar em API 34 (mínimo) e API 36 (alvo) com `gradlew.bat testDebugUnitTest`, `gradlew.bat connectedDebugAndroidTest` e `gradlew.bat assembleDebug` (executar da raiz após criar o wrapper). Executar roteiro manual estacionário em dispositivo físico, com ao menos dois players compatíveis, verificando bloqueio de toque, latência percebida, notificações, feedback háptico, limites, revogação e estabilidade de 120 minutos.
 15. Gerar APK de debug para instalação direta e documentar instalação/limitações conhecidas. Não implementar publicação na Play Store.
 
 ## Arquivos previstos
@@ -48,7 +48,7 @@ Construir do zero um aplicativo Android nativo em Kotlin para API 36+, começand
 
 ## Verificação
 
-1. Em API 36, conceder permissões uma a uma e confirmar que o início continua bloqueado até todas as três; ao retornar às configurações, o checklist atualiza sem reiniciar o app.
+1. Em API 34 e 36, conceder permissões uma a uma e confirmar que o início continua bloqueado até todas as três; ao retornar às configurações, o checklist atualiza sem reiniciar o app.
 2. Com app de mapas em primeiro plano, confirmar overlay `#B3595959`, nenhum toque/arraste repassado fora da alça, tela ligada apenas expandida, aba reposicionável e reabertura em até 150 ms.
 3. Com pelo menos dois players, validar seleção de sessão, comandos, gestos, HUD, padrões hápticos e volume sem salto inicial; medir latência automatizável onde possível e inspecionar logs/trace para a meta de 100 ms.
 4. Parar pela Activity e pela notificação; revogar permissões e simular encerramento do serviço; confirmar remoção das janelas, restauração do timeout e remoção da notificação.
@@ -58,7 +58,7 @@ Construir do zero um aplicativo Android nativo em Kotlin para API 36+, começand
 
 - Recomendação: onboarding em Jetpack Compose e overlays como Views tradicionais via `WindowManager`, que se encaixam melhor na gestão de janelas e eventos de toque. Confirmar no protótipo antes de fixar a escolha.
 - O PRD está em rascunho e sua aprovação está pendente. Definir namespace e escolher borda inicial da aba antes do scaffold; manter borda e sensibilidades como constantes isoladas para calibração posterior.
-- Incluído: app pessoal por APK, Android 16+, três permissões requeridas no PRD, controle de players compatíveis e ciclo completo de overlay.
-- Excluído: Quick Settings Tile, auto-início por Bluetooth, UI de personalização, suporte abaixo da API 36 e publicação na Play Store.
-- Risco principal: requisitos de tipo de serviço em primeiro plano e overlay no Android 16 precisam de validação técnica e documental antes de depender deles; não assumir que qualquer tipo de FGS é permitido.
+- Incluído: app pessoal por APK, Android 14+ (API 34+), três permissões requeridas no PRD, controle de players compatíveis e ciclo completo de overlay.
+- Excluído: Quick Settings Tile, auto-início por Bluetooth, UI de personalização, suporte abaixo da API 34 e publicação na Play Store.
+- Risco principal: requisitos de tipo de serviço em primeiro plano e overlay no Android 14/16 precisam de validação técnica e documental antes de depender deles; não assumir que qualquer tipo de FGS é permitido.
 - Segurança de uso: os critérios de uso veicular são objetivos do produto, mas o plano limita os testes a ambiente estacionário/simulação até existir protocolo controlado adequado.

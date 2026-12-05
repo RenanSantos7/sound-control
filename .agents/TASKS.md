@@ -6,14 +6,14 @@ Lista derivada de `.agents/PLAN.md` e `docs/PRD.md`. Antes de executar mudanças
 
 - [x] **T01 — Definir namespace/applicationId e borda inicial da aba**. Decidido: namespace e applicationId `com.renan.soundcontrol`; borda inicial da aba: direita, valor provisório a confirmar no teste em suporte veicular e mantido como constante isolada para calibração. Critério: valores documentados e sem ambiguidade para o scaffold.
 - [x] **T02 — Criar scaffold do projeto**. `settings.gradle.kts`, `build.gradle.kts`, `gradle/libs.versions.toml`, `gradle/wrapper/`, `app/build.gradle.kts` e `app/src/main/AndroidManifest.xml`, com Kotlin, Compose e `minSdk`/`targetSdk`/`compileSdk` = 36. AGP 9.2.1 usa compilação Kotlin embutida, sem o plugin `kotlin-android`; versões do catálogo fixadas nas mais recentes compatíveis com compileSdk 36. Critério: `gradlew.bat assembleDebug` conclui com sucesso na raiz. Depende de T01.
-- [ ] **T03 — Protótipo técnico de viabilidade**. Conceder `SYSTEM_ALERT_WINDOW`, validar o tipo de serviço em primeiro plano aceito pela API 36, exibir overlay `TYPE_APPLICATION_OVERLAY` que cubra toda a área tocável sem encaminhar eventos ao app de baixo e acessar sessões de mídia via `NotificationListenerService`/`MediaSessionManager`. Critério: validado em emulador Android 16 e ao menos um dispositivo físico, com logs/trace que comprovem o bloqueio de toque e o acesso às sessões. Depende de T02. Andamento: protótipo implementado (`assembleDebug` e `lint` OK); validação bloqueada porque o único AVD instalado é API 34, que recusa o APK com `minSdk` 36. Falta AVD/dispositivo com API 36.
-- [ ] **T04 — Gate da fase 1**. Documentar restrições encontradas e ajustar o PRD se alguma premissa mudar. Critério: estratégia de FGS confirmada e bloqueio de toque demonstrado; não avançar para T05 sem isso. Andamento: não executado; depende da validação de T03 em API 36 e de dispositivo físico.
+- [ ] **T03 — Protótipo técnico de viabilidade**. Conceder `SYSTEM_ALERT_WINDOW`, validar o tipo de serviço em primeiro plano aceito pela API 34+ (com atenção à API 36), exibir overlay `TYPE_APPLICATION_OVERLAY` que cubra toda a área tocável sem encaminhar eventos ao app de baixo e acessar sessões de mídia via `NotificationListenerService`/`MediaSessionManager`. Critério: validado em emulador Android 14 (API 34), em API 36 (alvo) e ao menos um dispositivo físico, com logs/trace que comprovem o bloqueio de toque e o acesso às sessões. Depende de T02. Andamento: protótipo implementado (`assembleDebug` e `lint` OK); validação em API 34 retomada após redução do `minSdk` para 34. API 36 e dispositivo físico ainda pendentes.
+- [ ] **T04 — Gate da fase 1**. Documentar restrições encontradas e ajustar o PRD se alguma premissa mudar. Critério: estratégia de FGS confirmada e bloqueio de toque demonstrado; não avançar para T05 sem isso. Andamento: não executado; depende da validação de T03 em API 34/36 e de dispositivo físico.
 
 ## Fase 2 — Onboarding e permissões
 
 - [ ] **T05 — Tela inicial em Compose com checklist**. Explicar e oferecer atalho para cada uma das três permissões: sobreposição, acesso a notificações e postagem de notificações. Critério: botões levam às configurações corretas do sistema. Depende de T04.
 - [ ] **T06 — Revalidação e bloqueio de início**. Reverificar o checklist em `onResume`, bloquear o início do serviço enquanto qualquer permissão faltar e indicar visualmente qual falta. Critério: CA001, com liberação em menos de 1 segundo após o retorno do usuário. Depende de T05.
-- [ ] **T07 — Manifest e componentes**. Declarar apenas `SYSTEM_ALERT_WINDOW`, `FOREGROUND_SERVICE` com o tipo validado na API 36, `BIND_NOTIFICATION_LISTENER_SERVICE` e `POST_NOTIFICATIONS`, além de Activity, serviço e listener. Critério: instalação e concessão das três permissões em API 36. Depende de T04 e T06.
+- [ ] **T07 — Manifest e componentes**. Declarar apenas `SYSTEM_ALERT_WINDOW`, `FOREGROUND_SERVICE` com o tipo validado na API 34+, `BIND_NOTIFICATION_LISTENER_SERVICE` e `POST_NOTIFICATIONS`, além de Activity, serviço e listener. Critério: instalação e concessão das três permissões em API 34 e 36. Depende de T04 e T06.
 - [ ] **T08 — Tratamento de negação e revogação**. Lidar com o retorno das telas de sistema e com mudanças de permissão sem pressupor que o estado concedido permanece válido. Critério: checklist e ações do usuário reagem sem reiniciar o app. Depende de T06 e T07.
 
 ## Fase 3 — Serviço e superfícies de overlay
@@ -34,7 +34,7 @@ Lista derivada de `.agents/PLAN.md` e `docs/PRD.md`. Antes de executar mudanças
 
 ## Fase 5 — Verificação e entrega
 
-- [ ] **T19 — Testes unitários das regras**. Cobrir deadzone/eixo/bordas, limiar de 64 dp e unicidade do comando, degraus e limites de volume e seleção de sessão. Critério: `gradlew.bat testDebugUnitTest` verde em API 36. Depende de T18.
+- [ ] **T19 — Testes unitários das regras**. Cobrir deadzone/eixo/bordas, limiar de 64 dp e unicidade do comando, degraus e limites de volume e seleção de sessão. Critério: `gradlew.bat testDebugUnitTest` verde em API 34 e 36. Depende de T18.
 - [ ] **T20 — Testes instrumentados**. Cobrir concessão/revogação de permissões, ciclo de vida do serviço, expandir/recolher e encerramento com remoção das janelas. Critério: `gradlew.bat connectedDebugAndroidTest` verde com dispositivo/emulador. Depende de T18.
 - [ ] **T21 — Execução dos comandos de verificação**. Rodar `gradlew.bat testDebugUnitTest`, `gradlew.bat connectedDebugAndroidTest`, `gradlew.bat assembleDebug` e `gradlew.bat lint` na raiz. Critério: todos sem falhas; ktlint/detekt se configurados. Depende de T19 e T20.
 - [ ] **T22 — Validação manual estacionária**. Com pelo menos dois players e um app de navegação: bloqueio de toque, latência percebida, notificações, padrões hápticos, limites de volume, revogação de permissões, reconexão da aba e estabilidade de 120 minutos com inspeção de memória. Critério: CA001–CA008 verificados; não declarar reconhecimento em condução validado sem protocolo controlado. Depende de T21.
@@ -42,7 +42,7 @@ Lista derivada de `.agents/PLAN.md` e `docs/PRD.md`. Antes de executar mudanças
 
 ## Fora de escopo
 
-Não criar tarefas para Quick Settings Tile, auto-início por Bluetooth, tela de configurações/personalização ou DataStore de remapeamento/sensibilidade, compatibilidade com API < 36 nem publicação na Play Store.
+Não criar tarefas para Quick Settings Tile, auto-início por Bluetooth, tela de configurações/personalização ou DataStore de remapeamento/sensibilidade, compatibilidade com API < 34 nem publicação na Play Store.
 
 ## Dependências entre fases
 

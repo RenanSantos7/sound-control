@@ -16,7 +16,7 @@ App Android nativo em **Kotlin** para uso pessoal (instalação direta via APK, 
 ## Stack
 
 - **Linguagem**: Kotlin.
-- **Plataforma**: Android 16+ (API 36). `minSdk`, `targetSdk` e `compileSdk` = 36; não manter compatibilidade com API < 36.
+- **Plataforma**: Android 14+ (API 34). `minSdk` = 34, `targetSdk` e `compileSdk` = 36; não manter compatibilidade com API < 34.
 - **Build**: Gradle com Kotlin DSL, wrapper e versões centralizadas em `gradle/libs.versions.toml`.
 - **UI**: Jetpack Compose para onboarding/controle do serviço; `View`/`WindowManager` para as janelas de overlay.
 - **Concorrência**: Kotlin Coroutines + Flow, com dispatchers injetáveis.
@@ -24,7 +24,7 @@ App Android nativo em **Kotlin** para uso pessoal (instalação direta via APK, 
 ## Conceitos-chave
 
 1. **Onboarding**: a tela inicial verifica as três permissões obrigatórias — sobreposição (`SYSTEM_ALERT_WINDOW`), acesso a notificações (`NotificationListenerService`, necessário para enumerar sessões) e postagem de notificações (`POST_NOTIFICATIONS`). O checklist é revalidado em `onResume`; o início do serviço fica bloqueado até todas serem concedidas (RF001/RF002).
-2. **Serviço em primeiro plano**: iniciado por ação explícita do usuário, com notificação persistente e ação **Parar**; estados idempotentes e encerramento seguro. O tipo de serviço em primeiro plano exigido pela API 36 precisa ser validado no protótipo da fase 1 — não assumir que qualquer tipo é permitido.
+2. **Serviço em primeiro plano**: iniciado por ação explícita do usuário, com notificação persistente e ação **Parar**; estados idempotentes e encerramento seguro. O tipo de serviço em primeiro plano exigido pela API 34+ (com atenção especial à API 36) precisa ser validado no protótipo da fase 1 — não assumir que qualquer tipo é permitido.
 3. **Overlay expandida**: `View` adicionada via `WindowManager` com `TYPE_APPLICATION_OVERLAY`; fundo `#B3595959` (`hsla(0, 0%, 35%, 70%)`), tocável sem repassar eventos ao app de baixo, `FLAG_KEEP_SCREEN_ON` **somente** enquanto expandida. Alça de recolher com alvo mínimo de 48 × 48 dp; aba flutuante arrastável na borda com alvo mínimo de 48 × 72 dp e reabertura em até 150 ms. Remover as janelas ao parar, revogar permissões ou encerrar o serviço (RNF005).
 4. **Gestos**: implemente o detector como máquina de estados isolada da UI, produzindo ações de domínio (`GestureAction`). Regras puras e constantes isoladas para calibração: borda = `systemGestureInsets` + 28 dp (mínimo 28 dp de cada lado), *deadzone* 16 dp, trava de eixo após a deadzone, limiar horizontal 64 dp, exatamente um comando de faixa por gesto e volume relativo ao nível atual de `STREAM_MUSIC` no instante da trava (20 dp por degrau, sem salto inicial). Injete os *insets* e as medidas no detector em vez de consultar o Android dentro dele.
 5. **Mídia**: use `MediaSessionManager` + `MediaController`, habilitados pelo acesso a notificações. Selecione a primeira sessão `PLAYING`; se nenhuma estiver tocando, a mais recente; se não houver sessão, emita feedback neutro sem travar a overlay (RN001). `AudioManager.dispatchMediaKeyEvent` não permite essa seleção e não deve ser usado como implementação principal. Encapsule a escolha atrás de uma interface de domínio (por exemplo, `MediaController` do domínio, implementada por `MediaSessionController`) para trocar a estratégia sem afetar o restante. Ajuste de volume via `AudioManager` sobre `STREAM_MUSIC`.
@@ -72,7 +72,7 @@ Se o projeto usar ktlint ou detekt, rode-os antes de finalizar uma tarefa.
 
 ## Permissões e privacidade
 
-- Declare no `AndroidManifest.xml` apenas o necessário: `SYSTEM_ALERT_WINDOW`, `FOREGROUND_SERVICE` (com o tipo adequado à API 36), `BIND_NOTIFICATION_LISTENER_SERVICE` e `POST_NOTIFICATIONS`.
+- Declare no `AndroidManifest.xml` apenas o necessário: `SYSTEM_ALERT_WINDOW`, `FOREGROUND_SERVICE` (com o tipo adequado à API 34+), `BIND_NOTIFICATION_LISTENER_SERVICE` e `POST_NOTIFICATIONS`.
 - Sempre explique ao usuário **por que** cada permissão é pedida, antes de abrir a tela de configurações do sistema, e trate negação e revogação sem pressupor que o estado concedido permanece válido.
 - Não colete, armazene nem envie dados de mídia ou de toque para fora do dispositivo.
 
@@ -81,7 +81,7 @@ Se o projeto usar ktlint ou detekt, rode-os antes de finalizar uma tarefa.
 - **Unitários**: deadzone, trava de eixo e rejeição de bordas; limiar de 64 dp e unicidade do comando de faixa; degraus e limites de volume; seleção de sessão conforme RN001.
 - **Instrumentados**: concessão/revogação de permissões, ciclo de vida do serviço, expandir/recolher e encerramento com remoção das janelas.
 - Corrija ou adicione testes junto com toda mudança de comportamento.
-- Validação em API 36: `gradlew.bat testDebugUnitTest`, `gradlew.bat connectedDebugAndroidTest` e `gradlew.bat assembleDebug`. Ensaios de interação devem ocorrer estacionados; metas de uso veicular não devem ser declaradas validadas sem protocolo controlado.
+- Validação em API 34 (mínimo) e API 36 (alvo): `gradlew.bat testDebugUnitTest`, `gradlew.bat connectedDebugAndroidTest` e `gradlew.bat assembleDebug`. Ensaios de interação devem ocorrer estacionados; metas de uso veicular não devem ser declaradas validadas sem protocolo controlado.
 
 ## Fluxo de trabalho
 

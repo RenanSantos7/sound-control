@@ -7,16 +7,17 @@
 
 ### Versionamento
 
-| Versão | Data       | Nota    |
-| ------ | ---------- | ------- |
-| 1.0    | 2026-12-03 | Criação |
+| Versão | Data       | Nota                                        |
+|:------:| ---------- | ------------------------------------------- |
+| 1.0    | 2026-12-03 | Criação                                     |
+| 1.1    | 2026-12-05 | Redução da versão mínima para API 34        |
 
 ---
 
 ## 1. Resumo Executivo
 
 - **Declaração do Problema**: Motoristas em veículos sem comandos de mídia no volante precisam interagir com botões pequenos ou controles espalhados na tela enquanto utilizam aplicativos de navegação (como mapas/GPS), aumentando o risco de toques acidentais e de desvio de atenção da via.
-- **Solução Proposta**: Aplicativo nativo Android (Kotlin) para Android 16+ que exibe uma sobreposição em tela cheia semitransparente e escura sobre outros aplicativos, bloqueando toques acidentais no conteúdo de fundo, mantendo a tela ativa e convertendo gestos simples em comandos de reprodução e volume com resposta tátil diferenciada, podendo ser recolhida para uma aba flutuante lateral.
+- **Solução Proposta**: Aplicativo nativo Android (Kotlin) para Android 14+ (API 34+) que exibe uma sobreposição em tela cheia semitransparente e escura sobre outros aplicativos, bloqueando toques acidentais no conteúdo de fundo, mantendo a tela ativa e convertendo gestos simples em comandos de reprodução e volume com resposta tátil diferenciada, podendo ser recolhida para uma aba flutuante lateral.
 - **Critérios de Sucesso**:
   - Taxa de reconhecimento correto dos gestos pretendidos sem olhar para a tela igual ou superior a **95%** em uso veicular.
   - **0** toques acidentais repassados ao aplicativo em segundo plano enquanto a sobreposição estiver expandida.
@@ -30,7 +31,7 @@
 
 ### 2.1 Escopo do Produto
 
-O produto consiste em um aplicativo Android nativo (Kotlin), voltado para uso pessoal (instalação direta via APK) em dispositivos com **Android 16 ou superior (API 36+)**, sem prazo rígido de entrega. O escopo do MVP contempla:
+O produto consiste em um aplicativo Android nativo (Kotlin), voltado para uso pessoal (instalação direta via APK) em dispositivos com **Android 14 ou superior (API 34+)**, sem prazo rígido de entrega. O escopo do MVP contempla:
 
 - Tela inicial de onboarding e controle do serviço, exibindo o estado das permissões exigidas pelo Android e atalhos diretos para concessão.
 - Serviço em segundo plano com notificação persistente que mantém o controle disponível e inicia com a **sobreposição expandida em tela cheia**.
@@ -111,7 +112,7 @@ flowchart TD
 
 ## 5. Requisitos Funcionais
 
-- **RF001** (*Motorista*): O aplicativo deve exibir uma tela inicial com checklist verificando o estado das três permissões obrigatórias no Android 16+: exibição sobre outros apps, acesso a notificações e postagem de notificações, fornecendo um botão dedicado para abrir a tela de configuração correspondente de cada permissão pendente.
+- **RF001** (*Motorista*): O aplicativo deve exibir uma tela inicial com checklist verificando o estado das três permissões obrigatórias no Android 14+: exibição sobre outros apps, acesso a notificações e postagem de notificações, fornecendo um botão dedicado para abrir a tela de configuração correspondente de cada permissão pendente.
 - **RF002** (*Motorista*): O aplicativo deve impedir o início do serviço de sobreposição enquanto qualquer uma das permissões obrigatórias de **RF001** não estiver concedida, indicando visualmente quais itens faltam.
 - **RF003** (*Motorista*): Ao acionar o início do serviço, o aplicativo deve iniciar um serviço em primeiro plano com notificação persistente contendo ação direta para encerrar o serviço e deve exibir imediatamente a **sobreposição expandida em tela cheia** (sem iniciar recolhido).
 - **RF004** (*Motorista*): Enquanto a sobreposição expandida estiver ativa, o aplicativo deve manter a tela do dispositivo permanentemente ligada e bloquear o repasse de qualquer evento de toque fora da alça de recolhimento para o aplicativo visível abaixo.
@@ -146,7 +147,7 @@ flowchart TD
 
 ## 7. Requisitos Não-Funcionais
 
-- **RNF001 — Plataforma e compatibilidade**: Desenvolvido em linguagem **Kotlin** nativa para **Android 16+ (API 36 ou superior)**, compatível com qualquer aplicativo reprodutor de mídia que exponha sessão padrão de mídia do Android.
+- **RNF001 — Plataforma e compatibilidade**: Desenvolvido em linguagem **Kotlin** nativa para **Android 14+ (API 34 ou superior)**, com `targetSdk` 36, compatível com qualquer aplicativo reprodutor de mídia que exponha sessão padrão de mídia do Android.
 - **RNF002 — Latência de interação**: O intervalo entre o reconhecimento do gesto (toque simples, cruzamento do limiar horizontal ou mudança de degrau vertical) e o disparo conjunto do comando de mídia/volume e do retorno háptico deve ser **≤ 100 ms**.
 - **RNF003 — Estabilidade em longa duração**: O serviço em primeiro plano deve operar continuamente por no mínimo **120 minutos** sem vazamento perceptível de memória e sem interrupção durante a alternância entre estado expandido e aba flutuante.
 - **RNF004 — Consumo visual mínimo sobre o app de fundo**: Quando nenhum gesto estiver em andamento (após o desaparecimento do HUD efêmero de **RF011**), a sobreposição expandida deve exibir apenas o fundo `#B3595959` e a alça discreta de recolhimento, sem texto contínuo ou cards permanentes no centro da tela.
@@ -171,7 +172,7 @@ flowchart TD
 
 | Risco | Probabilidade | Impacto | Mitigação |
 | ----- | ------------- | ------- | --------- |
-| Mudanças de comportamento ou restrições de serviço em primeiro plano e `SYSTEM_ALERT_WINDOW` no Android 16+ | Média | Alto | Declarar corretamente o tipo de serviço em primeiro plano exigido pela API 36, testar em dispositivo físico/emulador Android 16 desde o início e tratar revogação de permissão em tempo de execução (**RNF005**). |
+| Mudanças de comportamento ou restrições de serviço em primeiro plano e `SYSTEM_ALERT_WINDOW` no Android 14+, com atenção especial ao Android 16 | Média | Alto | Declarar corretamente o tipo de serviço em primeiro plano exigido pela API 34+, testar em dispositivo físico/emulador com API 34 e 36 desde o início e tratar revogação de permissão em tempo de execução (**RNF005**). |
 | Calibração inadequada da sensibilidade de volume (`20 dp`/degrau) ou limiar horizontal (`64 dp`) em carro com trepidação | Alta | Médio | Isolar as constantes de *deadzone*, passo de volume e limiar horizontal em parâmetros bem definidos para ajuste rápido após testes reais dirigindo. |
 | Conflito entre a alça/aba flutuante na borda e o gesto de *Voltar* nativo do Android | Média | Médio | Posicionar a alça/aba preferencialmente fora da zona de maior incidência ou aplicar área de exclusão de gesto do sistema pontual apenas sobre o retângulo da aba flutuante, mantendo o restante da borda rejeitado pelo detector (**RN002**). |
 | Players específicos ignorarem comandos de sessão quando suspensos há muito tempo em segundo plano | Média | Baixo | Priorizar sessão `PLAYING` e recorrer à sessão mais recente via controle de transporte padrão (**RN001**), validando nos principais apps de mídia instalados no dispositivo pessoal. |
@@ -187,14 +188,14 @@ Ficam explicitamente **fora do escopo** deste produto/versão:
 - **Auto-início por Bluetooth** (detecção automática de conexão com o som/multimídia do carro para iniciar ou parar o serviço).
 - **Tela de configurações e personalização** (sliders de opacidade, escolha de cores, remapeamento de gestos ou ajuste de sensibilidade via interface pelo usuário).
 - **Publicação e adequação às políticas da Google Play Store** (app destinado exclusivamente a uso pessoal com instalação direta).
-- **Suporte a versões anteriores ao Android 16** (compatibilidade retroativa com API < 36 não será mantida).
+- **Suporte a versões anteriores ao Android 14** (compatibilidade retroativa com API < 34 não será mantida).
 
 ---
 
 ## 11. Premissas e Questões em Aberto
 
 ### Premissas
-- O smartphone pessoal utilizado no carro executa **Android 16 ou superior (API 36+)** e possui motor de vibração funcional para feedback háptico diferenciado.
+- O smartphone pessoal utilizado no carro executa **Android 14 ou superior (API 34+)** e possui motor de vibração funcional para feedback háptico diferenciado.
 - O usuário utiliza navegação por gestos do sistema Android e instala o aplicativo diretamente no dispositivo para uso pessoal.
 - Os aplicativos de mídia utilizados no veículo implementam corretamente a API padrão de sessões de mídia do Android.
 
