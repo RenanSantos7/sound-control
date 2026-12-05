@@ -11,6 +11,7 @@
 |:------:| ---------- | ------------------------------------------- |
 | 1.0    | 2026-12-03 | Criação                                     |
 | 1.1    | 2026-12-05 | Redução da versão mínima para API 34        |
+| 1.2    | 2026-12-05 | Pausa da mídia ao encerrar o serviço        |
 
 ---
 
@@ -126,6 +127,8 @@ flowchart TD
 - **RF012** (*Motorista*): O aplicativo deve emitir feedback háptico diferenciado conforme **RN004** para cada evento reconhecido (Play, Pause, degrau de volume, limite mínimo/máximo de volume e troca de faixa).
 - **RF013** (*Motorista*): Ao encerrar o serviço pelo botão da tela inicial ou pela ação da notificação persistente, o aplicativo deve remover imediatamente a sobreposição e a aba flutuante da tela, restaurar o comportamento padrão de bloqueio/apagamento da tela e finalizar a notificação persistente.
 
+- **RF014** (*Motorista*): Ao encerrar o serviço por qualquer caminho — botão da tela inicial, ação da notificação persistente, revogação de permissão ou encerramento inesperado —, o aplicativo deve enviar o comando **Pause** à sessão de mídia selecionada conforme **RN001**, desde que seu estado seja `PLAYING`. A remoção das janelas e da notificação não deve depender da resposta do player.
+
 ---
 
 ## 6. Regras de Negócio
@@ -165,6 +168,8 @@ flowchart TD
 - **CA006** (vinculado a **RF010**, **RN003**, **RN004**): Arrastar horizontalmente por mais de **64 dp** para a direita ou para a esquerda avança ou retrocede exatamente 1 faixa por gesto, emitindo confirmação tátil única e exibindo o HUD correspondente.
 - **CA007** (vinculado a **RN002**): Arrastes iniciados a menos de **28 dp** das bordas laterais (fora da alça e da aba flutuante) não disparam troca de faixa nem ajuste de volume.
 - **CA008** (vinculado a **RF013**, **RNF005**): Acionar "Parar" na notificação persistente ou no aplicativo remove a sobreposição/aba e encerra a notificação imediatamente.
+
+- **CA009** (vinculado a **RF014**, **RN001**): Com um player em reprodução, acionar "Parar" na notificação ou no aplicativo pausa a faixa atual em até 100 ms, sem travar a remoção da sobreposição, da aba e da notificação; sem sessão ativa, o encerramento ocorre normalmente, sem erro.
 
 ---
 

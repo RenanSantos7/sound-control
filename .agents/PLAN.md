@@ -25,13 +25,13 @@ Construir do zero um aplicativo Android nativo em Kotlin para API 34+ (com `targ
 
 9. Implementar detector como máquina de estados isolada da UI: margem de borda baseada em `systemGestureInsets` + 28 dp (mínimo 28 dp), deadzone 16 dp, trava de eixo após a deadzone, limiar horizontal 64 dp e exatamente um comando de faixa por gesto.
 10. Implementar ajuste vertical relativo ao volume atual de `STREAM_MUSIC`, passo inicial de 20 dp por degrau, sem salto inicial; tratar limites sem repetir háptica enquanto parado no limite.
-11. Implementar seleção de sessão: primeiro estado `PLAYING`, senão sessão mais recente; comandos Play/Pause/Next/Previous; indisponibilidade neutra sem travar overlay. Adicionar padrões hápticos e HUD que some 1.000 ms após a última atualização do gesto.
+11. Implementar seleção de sessão: primeiro estado `PLAYING`, senão sessão mais recente; comandos Play/Pause/Next/Previous, incluindo `Pause` automático da sessão ao encerrar o serviço (RF014); indisponibilidade neutra sem travar overlay. Adicionar padrões hápticos e HUD que some 1.000 ms após a última atualização do gesto.
 12. Integrar UI, detector e controladores por interfaces pequenas para testar cálculos e transições sem depender de janelas ou hardware.
 
 ### Fase 5 — Verificação e entrega
 
 13. Adicionar testes unitários para deadzone/eixo/bordas, limiar de faixa e unicidade do comando, degraus/limites de volume e seleção de sessão; testes de integração/instrumentação para permissões, ciclo de serviço, expandir/recolher e encerramento.
-14. Validar em API 34 (mínimo) e API 36 (alvo) com `gradlew.bat testDebugUnitTest`, `gradlew.bat connectedDebugAndroidTest` e `gradlew.bat assembleDebug` (executar da raiz após criar o wrapper). Executar roteiro manual estacionário em dispositivo físico, com ao menos dois players compatíveis, verificando bloqueio de toque, latência percebida, notificações, feedback háptico, limites, revogação e estabilidade de 120 minutos.
+14. Validar em API 34 (mínimo) e API 36 (alvo) com `gradlew.bat testDebugUnitTest`, `gradlew.bat connectedDebugAndroidTest` e `gradlew.bat assembleDebug` (executar da raiz após criar o wrapper). Executar roteiro manual estacionário em dispositivo físico, com ao menos dois players compatíveis, verificando bloqueio de toque, latência percebida, notificações, feedback háptico, limites, revogação, pausa da mídia ao encerrar (CA009) e estabilidade de 120 minutos.
 15. Gerar APK de debug para instalação direta e documentar instalação/limitações conhecidas. Não implementar publicação na Play Store.
 
 ## Arquivos previstos
@@ -61,4 +61,5 @@ Construir do zero um aplicativo Android nativo em Kotlin para API 34+ (com `targ
 - Incluído: app pessoal por APK, Android 14+ (API 34+), três permissões requeridas no PRD, controle de players compatíveis e ciclo completo de overlay.
 - Excluído: Quick Settings Tile, auto-início por Bluetooth, UI de personalização, suporte abaixo da API 34 e publicação na Play Store.
 - Risco principal: requisitos de tipo de serviço em primeiro plano e overlay no Android 14/16 precisam de validação técnica e documental antes de depender deles; não assumir que qualquer tipo de FGS é permitido.
+- Limite do RF014: o comando de pausa é confiável nos encerramentos controlados (botão, notificação e revogação detectada); um kill forçado do processo pelo sistema pode não permitir enviá-lo.
 - Segurança de uso: os critérios de uso veicular são objetivos do produto, mas o plano limita os testes a ambiente estacionário/simulação até existir protocolo controlado adequado.

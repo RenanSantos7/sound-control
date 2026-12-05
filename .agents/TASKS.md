@@ -32,12 +32,14 @@ Lista derivada de `.agents/PLAN.md` e `docs/PRD.md`. Antes de executar mudanças
 - [ ] **T17 — Feedback háptico e HUD**. Implementar `HapticController` com os padrões da RN004 e `GestureHud` central que desaparece 1.000 ms após a última atualização do gesto. Critério: RF011/RF012 e latência combinada comando+háptica ≤ 100 ms (RNF002). Depende de T14, T15 e T16.
 - [ ] **T18 — Integração por interfaces**. Conectar UI, interpretador e controladores por interfaces pequenas, sem depender de janelas ou hardware nos testes. Critério: fluxo completo de gesto funcional com as views reais e testes de cálculo/transição executáveis sem dispositivo. Depende de T10, T14, T15, T16 e T17.
 
+- [ ] **T24 — Pausa da mídia ao encerrar o serviço**. Enviar `Pause` à sessão selecionada conforme RN001 quando o serviço for encerrado pelo app, pela notificação ou por revogação detectada, sem bloquear a remoção de janelas e da notificação (RF014/CA009). Critério: com player em `PLAYING`, a faixa pausa em até 100 ms ao parar; sem sessão ativa, o encerramento ocorre normalmente; `dispatchMediaKeyEvent` não é usado como estratégia. Depende de T13 e T16.
+
 ## Fase 5 — Verificação e entrega
 
 - [ ] **T19 — Testes unitários das regras**. Cobrir deadzone/eixo/bordas, limiar de 64 dp e unicidade do comando, degraus e limites de volume e seleção de sessão. Critério: `gradlew.bat testDebugUnitTest` verde em API 34 e 36. Depende de T18.
 - [ ] **T20 — Testes instrumentados**. Cobrir concessão/revogação de permissões, ciclo de vida do serviço, expandir/recolher e encerramento com remoção das janelas. Critério: `gradlew.bat connectedDebugAndroidTest` verde com dispositivo/emulador. Depende de T18.
 - [ ] **T21 — Execução dos comandos de verificação**. Rodar `gradlew.bat testDebugUnitTest`, `gradlew.bat connectedDebugAndroidTest`, `gradlew.bat assembleDebug` e `gradlew.bat lint` na raiz. Critério: todos sem falhas; ktlint/detekt se configurados. Depende de T19 e T20.
-- [ ] **T22 — Validação manual estacionária**. Com pelo menos dois players e um app de navegação: bloqueio de toque, latência percebida, notificações, padrões hápticos, limites de volume, revogação de permissões, reconexão da aba e estabilidade de 120 minutos com inspeção de memória. Critério: CA001–CA008 verificados; não declarar reconhecimento em condução validado sem protocolo controlado. Depende de T21.
+- [ ] **T22 — Validação manual estacionária**. Com pelo menos dois players e um app de navegação: bloqueio de toque, latência percebida, notificações, padrões hápticos, limites de volume, revogação de permissões, reconexão da aba e estabilidade de 120 minutos com inspeção de memória. Critério: CA001–CA009 verificados, incluindo a pausa da mídia ao encerrar; não declarar reconhecimento em condução validado sem protocolo controlado. Depende de T21.
 - [ ] **T23 — Entrega do APK de debug**. Gerar o APK e documentar instalação e limitações conhecidas. Critério: artefato instalável diretamente e sem publicação na Play Store. Depende de T21 e T22.
 
 ## Fora de escopo
@@ -46,4 +48,4 @@ Não criar tarefas para Quick Settings Tile, auto-início por Bluetooth, tela de
 
 ## Dependências entre fases
 
-T01 → T02 → T03 → T04 → T05 → T06 → T07 → T08 → T09 → T10 → T11/T12 → T13 → {T14, T15, T16, T17} → T18 → {T19, T20} → T21 → T22 → T23. T16 depende também de T07; T18 depende de todas as implementações de gesto, mídia e feedback.
+T01 → T02 → T03 → T04 → T05 → T06 → T07 → T08 → T09 → T10 → T11/T12 → T13 → {T14, T15, T16, T17} → T18 → {T19, T20} → T21 → T22 → T23. T16 depende também de T07; T18 depende de todas as implementações de gesto, mídia e feedback; T24 depende de T13 e T16 e deve ser concluída antes de T22.
