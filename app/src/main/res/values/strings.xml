@@ -1,11 +1,19 @@
 <resources>
     <string name="app_name">Sound Control</string>
-    <string name="prototype_title">Prototype — Fase 1</string>
-    <string name="permission_overlay">Overlay permission: %1$s</string>
-    <string name="permission_notifications">Notifications permission: %1$s</string>
-    <string name="permission_listener">Notification access: %1$s</string>
-    <string name="action_start_overlay">Start overlay</string>
-    <string name="action_stop_overlay">Stop overlay</string>
+    <string name="onboarding_title">Sound Control</string>
+    <string name="onboarding_description">Permita que o app desenhe a sobreposição, mantenha a notificação de controle e leia a sessão do seu player. O serviço só poderá ser iniciado quando as três permissões estiverem concedidas.</string>
+    <string name="permission_overlay_title">Exibir sobre outros apps</string>
+    <string name="permission_overlay_description">Necessária para desenhar a sobreposição sobre o aplicativo de navegação e bloquear toques acidentais.</string>
+    <string name="permission_notifications_title">Notificações do app</string>
+    <string name="permission_notifications_description">Necessária para manter a notificação persistente que controla e encerra o serviço.</string>
+    <string name="permission_listener_title">Acesso a notificações</string>
+    <string name="permission_listener_description">Necessária para encontrar a sessão de mídia ativa e controlar o player.</string>
+    <string name="permission_granted">Concedida</string>
+    <string name="permission_pending">Pendente</string>
+    <string name="action_grant">Conceder</string>
+    <string name="action_start_service">Iniciar serviço</string>
+    <string name="action_stop_service">Parar serviço</string>
+    <string name="permission_denied_message">Permissão de notificações negada. Você pode concedê-la nas configurações do app.</string>
     <string name="notification_channel_name">Media control</string>
     <string name="notification_title">Sound Control is active</string>
     <string name="notification_text">Gestures control media and volume</string>

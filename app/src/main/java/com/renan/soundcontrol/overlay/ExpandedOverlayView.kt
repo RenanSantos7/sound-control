@@ -4,6 +4,7 @@ import android.content.Context
 import android.graphics.Color
 import android.graphics.PixelFormat
 import android.view.Gravity
+import android.view.MotionEvent
 import android.view.View
 import android.view.WindowManager
 
@@ -14,6 +15,7 @@ class ExpandedOverlayView(context: Context) : View(context) {
         setBackgroundColor(Color.argb(0xB3, 0x59, 0x59, 0x59))
         setOnTouchListener { _, event ->
             onTouchConsumed(event.x, event.y, event.actionMasked)
+            if (event.actionMasked == MotionEvent.ACTION_UP) performClick()
             true
         }
     }
