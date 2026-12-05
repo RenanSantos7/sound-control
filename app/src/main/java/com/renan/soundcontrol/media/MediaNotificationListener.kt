@@ -1,5 +1,6 @@
 package com.renan.soundcontrol.media
 
+import android.content.ComponentName
 import android.media.session.MediaController
 import android.media.session.MediaSessionManager
 import android.media.session.PlaybackState
@@ -11,12 +12,7 @@ class MediaNotificationListener : NotificationListenerService() {
 
     private val sessionsCallback = object : MediaSessionManager.OnActiveSessionsChangedListener {
         override fun onActiveSessionsChanged(controllers: MutableList<MediaController>?) {
-            val sessions = controllers.orEmpty()
-            Log.d(TAG, "active sessions: ${sessions.size}")
-            sessions.forEach { controller ->
-                val state = controller.playbackState?.state?.let(::stateName).orEmpty()
-                Log.d(TAG, "session=${controller.sessionToken} package=${controller.packageName} state=$state")
-            }
+            logSessions(controllers.orEmpty())
         }
     }
 
@@ -28,7 +24,9 @@ class MediaNotificationListener : NotificationListenerService() {
     override fun onListenerConnected() {
         super.onListenerConnected()
         try {
-            manager?.addOnActiveSessionsChangedListener(sessionsCallback, null)
+            val component = ComponentName(this, MediaNotificationListener::class.java)
+            manager?.addOnActiveSessionsChangedListener(sessionsCallback, component)
+            logSessions(manager?.getActiveSessions(component).orEmpty())
             Log.d(TAG, "notification listener connected")
         } catch (e: SecurityException) {
             Log.w(TAG, "notification listener not authorized", e)
@@ -43,6 +41,14 @@ class MediaNotificationListener : NotificationListenerService() {
     override fun onDestroy() {
         manager?.removeOnActiveSessionsChangedListener(sessionsCallback)
         super.onDestroy()
+    }
+
+    private fun logSessions(controllers: List<MediaController>) {
+        Log.d(TAG, "active sessions: ${controllers.size}")
+        controllers.forEach { controller ->
+            val state = controller.playbackState?.state?.let(::stateName).orEmpty()
+            Log.d(TAG, "session=${controller.sessionToken} package=${controller.packageName} state=$state")
+        }
     }
 
     private fun stateName(state: Int): String = when (state) {
