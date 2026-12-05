@@ -6,7 +6,7 @@ Guia para agentes de IA que trabalham neste repositório.
 
 - `docs/PRD.md` define o produto, os requisitos (RF/RN/RNF) e os critérios de aceite.
 - `.agents/PLAN.md` define as fases, os arquivos previstos e os limites de execução.
-- `.agents/IDEA.md` é apenas a semente da ideia; use-o só se PRD e plano não existirem.
+- `.agents/TASKS.md` (ainda a ser escrito) conterá as tarefas derivadas do plano; sou responsável por defini-las e mantê-las atualizadas antes de executar mudanças. Até existir, o plano é a referência para a execução.
 - Em caso de conflito entre este guia e o PRD/plano, prevalecem o PRD e o plano — e este guia deve ser atualizado.
 
 ## Visão geral
