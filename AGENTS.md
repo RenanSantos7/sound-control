@@ -72,7 +72,7 @@ Se o projeto usar ktlint ou detekt, rode-os antes de finalizar uma tarefa.
 
 ## Permissões e privacidade
 
-- Declare no `AndroidManifest.xml` apenas o necessário: `SYSTEM_ALERT_WINDOW`, `FOREGROUND_SERVICE` (com o tipo adequado à API 34+), `BIND_NOTIFICATION_LISTENER_SERVICE` e `POST_NOTIFICATIONS`.
+- Declare no `AndroidManifest.xml` apenas o necessário: `SYSTEM_ALERT_WINDOW`, `FOREGROUND_SERVICE` (com o tipo adequado à API 34+) e `POST_NOTIFICATIONS`; `BIND_NOTIFICATION_LISTENER_SERVICE` é aplicada como `android:permission` do serviço listener, nunca como `uses-permission` (é protegida, só para apps do sistema).
 - Sempre explique ao usuário **por que** cada permissão é pedida, antes de abrir a tela de configurações do sistema, e trate negação e revogação sem pressupor que o estado concedido permanece válido.
 - Não colete, armazene nem envie dados de mídia ou de toque para fora do dispositivo.
 
