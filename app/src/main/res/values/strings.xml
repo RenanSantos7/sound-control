@@ -1,3 +1,13 @@
 <resources>
     <string name="app_name">Sound Control</string>
+    <string name="prototype_title">Prototype — Fase 1</string>
+    <string name="permission_overlay">Overlay permission: %1$s</string>
+    <string name="permission_notifications">Notifications permission: %1$s</string>
+    <string name="permission_listener">Notification access: %1$s</string>
+    <string name="action_start_overlay">Start overlay</string>
+    <string name="action_stop_overlay">Stop overlay</string>
+    <string name="notification_channel_name">Media control</string>
+    <string name="notification_title">Sound Control is active</string>
+    <string name="notification_text">Gestures control media and volume</string>
+    <string name="action_stop">Stop</string>
 </resources>
