@@ -1,6 +1,5 @@
 package com.renan.soundcontrol.gesture
 
-import android.view.MotionEvent
 import com.renan.soundcontrol.feedback.GestureHud
 import com.renan.soundcontrol.feedback.HapticController
 import com.renan.soundcontrol.feedback.HapticPattern
@@ -23,14 +22,14 @@ class GestureCoordinator(
 
     fun onTouch(x: Float, y: Float, action: Int) {
         when (action) {
-            MotionEvent.ACTION_DOWN -> interpreter.onDown(
+            TouchAction.DOWN -> interpreter.onDown(
                 x = x,
                 y = y,
                 viewWidthPx = sources.viewWidthPx(),
                 edgeInsetsPx = sources.systemGestureInsetsPx(),
             )
-            MotionEvent.ACTION_MOVE -> interpreter.onMove(x, y).forEach(::apply)
-            MotionEvent.ACTION_UP -> interpreter.onUp().forEach(::apply)
+            TouchAction.MOVE -> interpreter.onMove(x, y).forEach(::apply)
+            TouchAction.UP -> interpreter.onUp().forEach(::apply)
         }
     }
 

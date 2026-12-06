@@ -36,15 +36,20 @@ Lista derivada de `.agents/PLAN.md` e `docs/PRD.md`. Antes de executar mudanças
 
 ## Fase 5 — Verificação e entrega
 
-- [ ] **T19 — Testes unitários das regras**. Cobrir deadzone/eixo/bordas, limiar de 64 dp e unicidade do comando, degraus e limites de volume e seleção de sessão. Critério: `gradlew.bat testDebugUnitTest` verde em API 34 e 36. Depende de T18.
-- [ ] **T20 — Testes instrumentados**. Cobrir concessão/revogação de permissões, ciclo de vida do serviço, expandir/recolher e encerramento com remoção das janelas. Critério: `gradlew.bat connectedDebugAndroidTest` verde com dispositivo/emulador. Depende de T18.
-- [ ] **T21 — Execução dos comandos de verificação**. Rodar `gradlew.bat testDebugUnitTest`, `gradlew.bat connectedDebugAndroidTest`, `gradlew.bat assembleDebug` e `gradlew.bat lint` na raiz. Critério: todos sem falhas; ktlint/detekt se configurados. Depende de T19 e T20.
-- [ ] **T22 — Validação manual estacionária**. Com pelo menos dois players e um app de navegação: bloqueio de toque, latência percebida, notificações, padrões hápticos, limites de volume, revogação de permissões, reconexão da aba e estabilidade de 120 minutos com inspeção de memória. Critério: CA001–CA009 verificados, incluindo a pausa da mídia ao encerrar; não declarar reconhecimento em condução validado sem protocolo controlado. Depende de T21.
-- [ ] **T23 — Entrega do APK de debug**. Gerar o APK e documentar instalação e limitações conhecidas. Critério: artefato instalável diretamente e sem publicação na Play Store. Depende de T21 e T22.
+- [x] **T19 — Testes unitários das regras**. Cobrir deadzone/eixo/bordas, limiar de 64 dp e unicidade do comando, degraus e limites de volume e seleção de sessão. Critério: `gradlew.bat testDebugUnitTest` verde em API 34 e 36. Depende de T18. Resultado: 18 testes unitários (bordas/deadzone/eixo, limiar e comando único, degraus/limites de volume, seleção de sessão e integração do coordenador), zero falhas.
+- [x] **T20 — Testes instrumentados**. Cobrir concessão/revogação de permissões, ciclo de vida do serviço, expandir/recolher e encerramento com remoção das janelas. Critério: `gradlew.bat connectedDebugAndroidTest` verde com dispositivo/emulador. Depende de T18. Resultado: `ServiceLifecycleTest` (start/stop) e `OverlayWindowTest` (expandir/recolher/remover idempotentes) aprovados no AVD API 34; revogação de permissão validada manualmente na Fase 3, concessão feita via adb antes da execução.
+- [x] **T21 — Execução dos comandos de verificação**. Rodar `gradlew.bat testDebugUnitTest`, `gradlew.bat connectedDebugAndroidTest`, `gradlew.bat assembleDebug` e `gradlew.bat lint` na raiz. Critério: todos sem falhas; ktlint/detekt se configurados. Depende de T19 e T20. Resultado: `gradlew.bat testDebugUnitTest connectedDebugAndroidTest assembleDebug lint --no-daemon` concluiu com BUILD SUCCESSFUL; ktlint/detekt não estão configurados.
+- [ ] **T22 — Validação manual estacionária**. Com pelo menos dois players e um app de navegação: bloqueio de toque, latência percebida, notificações, padrões hápticos, limites de volume, revogação de permissões, reconexão da aba e estabilidade de 120 minutos com inspeção de memória. Critério: CA001–CA009 verificados, incluindo a pausa da mídia ao encerrar; não declarar reconhecimento em condução validado sem protocolo controlado. Depende de T21. Andamento: roteiro publicado em `docs/VALIDATION.md`; não executado integralmente porque o aparelho físico está desconectado e a estabilidade de 120 min exige sessão supervisionada.
+- [ ] **T23 — Entrega do APK de debug**. Gerar o APK e documentar instalação e limitações conhecidas. Critério: artefato instalável diretamente e sem publicação na Play Store. Depende de T21 e T22. Andamento: APK de debug gerado (`app/build/outputs/apk/debug/app-debug.apk`) e instruções/limitações documentadas em `docs/INSTALL.md`; entrega final depende da validação manual de T22.
 
 ## Fora de escopo
 
-Não criar tarefas para Quick Settings Tile, auto-início por Bluetooth, tela de configurações/personalização ou DataStore de remapeamento/sensibilidade, compatibilidade com API < 34 nem publicação na Play Store.
+- Criar tarefas para Quick Settings Tile
+- Auto-início por Bluetooth
+- Tela de configurações/personalização
+- DataStore de remapeamento/sensibilidade
+- Compatibilidade com API < 34
+- Publicação na Play Store.
 
 ## Dependências entre fases
 
