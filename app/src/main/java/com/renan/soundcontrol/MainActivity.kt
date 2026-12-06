@@ -1,10 +1,8 @@
 package com.renan.soundcontrol
 
 import android.Manifest
-import android.content.ComponentName
-import android.content.Context
 import android.content.Intent
-import android.content.pm.PackageManager
+import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
 import androidx.activity.ComponentActivity
@@ -22,6 +20,8 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -33,25 +33,43 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
-import com.renan.soundcontrol.media.MediaNotificationListener
-import com.renan.soundcontrol.permission.PermissionChecklist
+import com.renan.soundcontrol.permission.SystemPermissionState
 import com.renan.soundcontrol.service.ControlForegroundService
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        WindowCompat.setDecorFitsSystemWindows(window, true)
+        applyStatusBarAppearance()
         setContent {
-            MaterialTheme {
+            val context = LocalContext.current
+            val colorScheme = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                dynamicDarkColorScheme(context)
+            } else {
+                darkColorScheme()
+            }
+            MaterialTheme(colorScheme = colorScheme) {
                 OnboardingScreen()
             }
         }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        applyStatusBarAppearance()
+    }
+
+    private fun applyStatusBarAppearance() {
+        WindowInsetsControllerCompat(window, window.decorView).isAppearanceLightStatusBars = false
     }
 
     @Composable
@@ -186,18 +204,5 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    private fun readChecklist(): PermissionChecklist = PermissionChecklist(
-        overlay = Settings.canDrawOverlays(this),
-        notifications = hasPermission(this, Manifest.permission.POST_NOTIFICATIONS),
-        notificationAccess = isNotificationAccessEnabled(this),
-    )
-
-    private fun hasPermission(context: Context, permission: String): Boolean =
-        ContextCompat.checkSelfPermission(context, permission) == PackageManager.PERMISSION_GRANTED
-
-    private fun isNotificationAccessEnabled(context: Context): Boolean {
-        val enabled = Settings.Secure.getString(context.contentResolver, "enabled_notification_listeners").orEmpty()
-        val component = ComponentName(context, MediaNotificationListener::class.java).flattenToString()
-        return enabled.split(':').contains(component)
-    }
+    private fun readChecklist() = SystemPermissionState.read(this)
 }

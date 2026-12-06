@@ -1,18 +1,21 @@
 package com.renan.soundcontrol.overlay
 
 import android.content.Context
+import android.content.res.ColorStateList
 import android.graphics.Color
 import android.graphics.PixelFormat
 import android.graphics.drawable.GradientDrawable
 import android.view.Gravity
 import android.view.MotionEvent
-import android.view.View
 import android.view.ViewConfiguration
+import android.view.ViewGroup
 import android.view.WindowManager
+import android.widget.FrameLayout
+import android.widget.ImageView
 import com.renan.soundcontrol.R
 import kotlin.math.abs
 
-class FloatingTabView(context: Context) : View(context) {
+class FloatingTabView(context: Context) : FrameLayout(context) {
     var onTap: () -> Unit = {}
     var onDragBy: (dy: Int) -> Unit = {}
 
@@ -27,6 +30,13 @@ class FloatingTabView(context: Context) : View(context) {
             cornerRadii = floatArrayOf(16f, 16f, 0f, 0f, 0f, 0f, 16f, 16f)
         }
         contentDescription = context.getString(R.string.action_expand)
+        val icon = ImageView(context).apply {
+            setImageResource(R.drawable.fa_chevron_left)
+            imageTintList = ColorStateList.valueOf(Color.WHITE)
+            scaleType = ImageView.ScaleType.CENTER
+        }
+        addView(icon, LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER))
+
         setOnClickListener { onTap() }
         setOnTouchListener { view, event ->
             when (event.actionMasked) {

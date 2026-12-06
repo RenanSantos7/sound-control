@@ -1,6 +1,7 @@
 package com.renan.soundcontrol.overlay
 
 import android.content.Context
+import android.content.res.ColorStateList
 import android.graphics.Color
 import android.graphics.PixelFormat
 import android.view.Gravity
@@ -8,6 +9,7 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.WindowManager
 import android.widget.FrameLayout
+import android.widget.ImageView
 import com.renan.soundcontrol.R
 import com.renan.soundcontrol.gesture.GestureSources
 
@@ -31,8 +33,11 @@ class ExpandedOverlayView(context: Context) : FrameLayout(context), GestureSourc
         )
 
         val handleSize = (HANDLE_DP * resources.displayMetrics.density).toInt()
-        val handle = View(context).apply {
-            setBackgroundColor(Color.argb(0x66, 0xFF, 0xFF, 0xFF))
+        val handle = ImageView(context).apply {
+            setImageResource(R.drawable.fa_chevron_down)
+            imageTintList = ColorStateList.valueOf(Color.WHITE)
+            scaleType = ImageView.ScaleType.CENTER
+            setBackgroundColor(Color.argb(0x66, 0x59, 0x59, 0x59))
             contentDescription = context.getString(R.string.action_collapse)
             setOnClickListener { onCollapseRequested() }
             setOnTouchListener { view, event ->

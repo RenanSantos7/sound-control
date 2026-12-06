@@ -1,9 +1,11 @@
 package com.renan.soundcontrol.gesture
 
+import com.renan.soundcontrol.feedback.DEFAULT_HUD_DELAY_MS
 import com.renan.soundcontrol.feedback.GestureHud
 import com.renan.soundcontrol.feedback.HapticController
 import com.renan.soundcontrol.feedback.HapticPattern
 import com.renan.soundcontrol.feedback.HudKind
+import com.renan.soundcontrol.feedback.VOLUME_HUD_DELAY_MS
 import com.renan.soundcontrol.media.MediaCommand
 import com.renan.soundcontrol.media.MediaController
 import com.renan.soundcontrol.media.MediaFeedback
@@ -19,6 +21,7 @@ class GestureCoordinator(
     private val hud: GestureHud,
 ) {
     private val interpreter = GestureInterpreter(config)
+    private var volumeHoldActive = false
 
     fun onTouch(x: Float, y: Float, action: Int) {
         when (action) {
@@ -29,7 +32,13 @@ class GestureCoordinator(
                 edgeInsetsPx = sources.systemGestureInsetsPx(),
             )
             TouchAction.MOVE -> interpreter.onMove(x, y).forEach(::apply)
-            TouchAction.UP -> interpreter.onUp().forEach(::apply)
+            TouchAction.UP -> {
+                interpreter.onUp().forEach(::apply)
+                if (volumeHoldActive) {
+                    hud.setHold(false)
+                    volumeHoldActive = false
+                }
+            }
         }
     }
 
@@ -40,16 +49,16 @@ class GestureCoordinator(
             GestureAction.PreviousTrack -> applyMedia(MediaCommand.Previous)
             is GestureAction.AdjustVolume -> {
                 val result = volume.adjust(action.steps)
-                when {
-                    result.appliedSteps == 0 -> Unit
-                    result.atMin || result.atMax -> {
-                        haptics.emit(HapticPattern.LIMIT)
-                        hud.show(HudKind.VOLUME, result.level, volume.maxLevel())
-                    }
-                    else -> {
-                        haptics.emit(HapticPattern.VOLUME_TICK)
-                        hud.show(HudKind.VOLUME, result.level, volume.maxLevel())
-                    }
+                if (result.appliedSteps != 0) {
+                    volumeHoldActive = true
+                    haptics.emit(if (result.atMin || result.atMax) HapticPattern.LIMIT else HapticPattern.VOLUME_TICK)
+                    hud.show(
+                        kind = HudKind.VOLUME,
+                        level = result.level,
+                        max = volume.maxLevel(),
+                        hold = true,
+                        hideDelayMs = VOLUME_HUD_DELAY_MS,
+                    )
                 }
             }
         }

@@ -11,6 +11,7 @@ import com.renan.soundcontrol.media.SessionPlaybackState
 import com.renan.soundcontrol.media.VolumeAdjustment
 import com.renan.soundcontrol.media.VolumeController
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class GestureCoordinatorTest {
@@ -71,6 +72,22 @@ class GestureCoordinatorTest {
         assertEquals(listOf(HudKind.UNAVAILABLE), hud.kinds)
     }
 
+    @Test
+    fun volumeHudIsHeldUntilTouchUp() {
+        val coordinator = coordinator()
+
+        coordinator.onTouch(500f, 500f, TouchAction.DOWN)
+        coordinator.onTouch(500f, 520f, TouchAction.MOVE)
+        coordinator.onTouch(500f, 500f, TouchAction.MOVE)
+
+        assertEquals(listOf(true), hud.showHolds)
+        assertTrue(hud.setHolds.isEmpty())
+
+        coordinator.onTouch(500f, 500f, TouchAction.UP)
+
+        assertEquals(listOf(false), hud.setHolds)
+    }
+
     private class FakeMedia(var available: Boolean = true) : MediaController {
         val commands = mutableListOf<MediaCommand>()
 
@@ -105,8 +122,16 @@ class GestureCoordinatorTest {
 
     private class FakeHud : GestureHud {
         val kinds = mutableListOf<HudKind>()
-        override fun show(kind: HudKind, level: Int, max: Int) {
+        val showHolds = mutableListOf<Boolean>()
+        val setHolds = mutableListOf<Boolean>()
+
+        override fun show(kind: HudKind, level: Int, max: Int, hold: Boolean, hideDelayMs: Long) {
             kinds.add(kind)
+            showHolds.add(hold)
+        }
+
+        override fun setHold(hold: Boolean) {
+            setHolds.add(hold)
         }
     }
 }

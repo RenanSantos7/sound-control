@@ -1,8 +1,13 @@
 package com.renan.soundcontrol.service
 
 import android.app.Service
+import android.content.BroadcastReceiver
+import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
+import android.os.Handler
 import android.os.IBinder
+import android.os.Looper
 import android.provider.Settings
 import android.util.Log
 import com.renan.soundcontrol.feedback.AndroidHapticController
@@ -30,6 +35,14 @@ class ControlForegroundService : Service() {
     private lateinit var volume: VolumeController
     private lateinit var haptics: HapticController
     private var monitorStarted = false
+    private val screenOffReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context, intent: Intent) {
+            if (intent.action == Intent.ACTION_SCREEN_OFF && ::overlay.isInitialized) {
+                overlay.collapse()
+                Log.d(TAG, "screen off: overlay collapsed to tab")
+            }
+        }
+    }
 
     override fun onCreate() {
         super.onCreate()
@@ -39,6 +52,9 @@ class ControlForegroundService : Service() {
         volume = AudioVolumeController(this)
         haptics = AndroidHapticController(this)
         overlay = OverlayWindowController(this, media, volume, haptics)
+        registerReceiver(screenOffReceiver, IntentFilter(Intent.ACTION_SCREEN_OFF), Context.RECEIVER_NOT_EXPORTED)
+        ServiceStateHolder.init(this)
+        ServiceStateHolder.setRunning(true)
         Log.d(TAG, "onCreate")
     }
 
@@ -54,6 +70,7 @@ class ControlForegroundService : Service() {
         }
         overlay.showExpanded()
         startPermissionMonitor()
+        Handler(Looper.getMainLooper()).postDelayed({ ServiceStateHolder.requestRefresh() }, TILE_REFRESH_DELAY_MS)
         return START_STICKY
     }
 
@@ -87,8 +104,10 @@ class ControlForegroundService : Service() {
     }
 
     override fun onDestroy() {
+        runCatching { unregisterReceiver(screenOffReceiver) }
         serviceJob.cancel()
         overlay.hide()
+        ServiceStateHolder.setRunning(false)
         Log.d(TAG, "onDestroy")
         super.onDestroy()
     }
@@ -96,5 +115,6 @@ class ControlForegroundService : Service() {
     companion object {
         private const val TAG = "SoundControl"
         private const val CHECK_INTERVAL_MS = 2_000L
+        private const val TILE_REFRESH_DELAY_MS = 1_000L
     }
 }
