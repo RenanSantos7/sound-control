@@ -144,7 +144,12 @@ flowchart TD
   - **RF015.4**: Sem as permissões de **RF001**, o toque deve abrir o onboarding e exibir um `Toast` explicativo;
   - **RF015.5**: Com a tela bloqueada o toque não deve ter efeito.
 - **RF016** (*Motorista*): O aplicativo deve adotar **tema escuro fixo** com Material You (cores dinâmicas em modo escuro), incluindo o onboarding. O ícone de launcher deve usar `#6750A4` com triângulo de play branco. Com a Activity do app em primeiro plano, o conteúdo da barra de status deve ser branco; sobre **outros apps**, o contraste da barra é definido pelo sistema/app subjacente.
-- **RF017** (*Motorista*): O HUD deve usar ícones **Font Awesome Free**: `play`, `pause`, `forward-step`, `backward-step` e `volume-high` em `classic/solid`, e `circle-xmark` em `classic/regular` (outline). A entrada deve ser **fade + zoom de 300 ms** e a saída **fade de 150 ms**, ambas com `ease-in-out`; todos os ícones devem ter `contentDescription`. Para gestos que não sejam de volume, o HUD desaparece **1.000 ms** após a última atualização; para volume, aparece no **primeiro degrau efetivo**, permanece visível enquanto o dedo estiver no eixo vertical e desaparece **300 ms** após `ACTION_UP`.
+- **RF017** (*Motorista*): O HUD deve usar ícones **Font Awesome Free**, com animações e persistência definidas abaixo.
+  - **RF017.1**: Os ícones devem ser `play`, `pause`, `forward-step`, `backward-step` e `volume-high` em `classic/solid`, e `circle-xmark` em `classic/regular` (outline).
+  - **RF017.2**: Todos os ícones devem ter `contentDescription`.
+  - **RF017.3**: A entrada deve ser **fade + zoom de 300 ms** e a saída **fade de 150 ms**, ambas com `ease-in-out`.
+  - **RF017.4**: Para gestos que não sejam de volume, o HUD desaparece **1.000 ms** após a última atualização.
+  - **RF017.5**: Para volume, o HUD aparece no **primeiro degrau efetivo**, permanece visível enquanto o dedo estiver no eixo vertical e desaparece **300 ms** após `ACTION_UP`.
 - **RF018** (*Motorista*): Ao bloquear manualmente a tela com a sobreposição expandida, o aplicativo deve **recolher a sobreposição para a aba flutuante**, sem encerrar o serviço. A aba não deve ser exibida na tela de bloqueio e deve reaparecer na mesma posição ao desbloquear. `FLAG_KEEP_SCREEN_ON` continua aplicado somente no estado expandido (**RF004**, **RF006**).
 
 ## 6. Regras de Negócio
