@@ -4,8 +4,18 @@ import android.content.Context
 import android.os.SystemClock
 import android.util.Log
 import android.view.WindowManager
+import com.renan.soundcontrol.feedback.HapticController
+import com.renan.soundcontrol.gesture.GestureCoordinator
+import com.renan.soundcontrol.gesture.GestureConfig
+import com.renan.soundcontrol.media.MediaController
+import com.renan.soundcontrol.media.VolumeController
 
-class OverlayWindowController(private val context: Context) {
+class OverlayWindowController(
+    private val context: Context,
+    private val media: MediaController,
+    private val volume: VolumeController,
+    private val haptics: HapticController,
+) {
     private val windowManager: WindowManager = context.getSystemService(WindowManager::class.java)
     private var expandedView: ExpandedOverlayView? = null
     private var tabView: FloatingTabView? = null
@@ -15,9 +25,15 @@ class OverlayWindowController(private val context: Context) {
         hideTab()
         if (expandedView != null) return
         val view = ExpandedOverlayView(context)
-        view.onTouchConsumed = { x, y, action ->
-            Log.d(TAG, "touch action=$action x=$x y=$y")
-        }
+        val coordinator = GestureCoordinator(
+            sources = view,
+            config = GestureConfig(density = view.resources.displayMetrics.density),
+            media = media,
+            volume = volume,
+            haptics = haptics,
+            hud = view.hud,
+        )
+        view.onTouchConsumed = coordinator::onTouch
         view.onCollapseRequested = { collapse() }
         windowManager.addView(view, ExpandedOverlayView.layoutParams())
         expandedView = view

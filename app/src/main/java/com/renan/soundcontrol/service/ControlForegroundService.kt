@@ -5,6 +5,13 @@ import android.content.Intent
 import android.os.IBinder
 import android.provider.Settings
 import android.util.Log
+import com.renan.soundcontrol.feedback.AndroidHapticController
+import com.renan.soundcontrol.feedback.HapticController
+import com.renan.soundcontrol.media.AudioVolumeController
+import com.renan.soundcontrol.media.MediaCommand
+import com.renan.soundcontrol.media.MediaController
+import com.renan.soundcontrol.media.MediaSessionController
+import com.renan.soundcontrol.media.VolumeController
 import com.renan.soundcontrol.overlay.OverlayWindowController
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -19,24 +26,30 @@ class ControlForegroundService : Service() {
     private val serviceJob = SupervisorJob()
     private val serviceScope = CoroutineScope(serviceJob + Dispatchers.Default)
     private lateinit var overlay: OverlayWindowController
+    private lateinit var media: MediaController
+    private lateinit var volume: VolumeController
+    private lateinit var haptics: HapticController
     private var monitorStarted = false
 
     override fun onCreate() {
         super.onCreate()
         NotificationFactory.createChannel(this)
         startForeground(NotificationFactory.NOTIFICATION_ID, NotificationFactory.build(this))
-        overlay = OverlayWindowController(this)
+        media = MediaSessionController(this)
+        volume = AudioVolumeController(this)
+        haptics = AndroidHapticController(this)
+        overlay = OverlayWindowController(this, media, volume, haptics)
         Log.d(TAG, "onCreate")
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         if (intent?.action == NotificationFactory.ACTION_STOP) {
-            stopSelf()
+            pauseAndStop()
             return START_NOT_STICKY
         }
         if (!Settings.canDrawOverlays(this)) {
             Log.w(TAG, "overlay permission missing, stopping")
-            stopSelf()
+            pauseAndStop()
             return START_NOT_STICKY
         }
         overlay.showExpanded()
@@ -52,17 +65,24 @@ class ControlForegroundService : Service() {
                 delay(CHECK_INTERVAL_MS)
                 if (!Settings.canDrawOverlays(this@ControlForegroundService)) {
                     Log.w(TAG, "overlay permission revoked, stopping")
-                    withContext(Dispatchers.Main) { stopSelf() }
+                    withContext(Dispatchers.Main) { pauseAndStop() }
                     break
                 }
             }
         }
     }
 
+    private fun pauseAndStop() {
+        serviceScope.launch {
+            runCatching { media.execute(MediaCommand.Pause) }
+            withContext(Dispatchers.Main) { stopSelf() }
+        }
+    }
+
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onTaskRemoved(rootIntent: Intent?) {
-        stopSelf()
+        pauseAndStop()
         super.onTaskRemoved(rootIntent)
     }
 

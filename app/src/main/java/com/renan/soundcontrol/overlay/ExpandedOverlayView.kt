@@ -9,10 +9,12 @@ import android.view.View
 import android.view.WindowManager
 import android.widget.FrameLayout
 import com.renan.soundcontrol.R
+import com.renan.soundcontrol.gesture.GestureSources
 
-class ExpandedOverlayView(context: Context) : FrameLayout(context) {
+class ExpandedOverlayView(context: Context) : FrameLayout(context), GestureSources {
     var onTouchConsumed: (x: Float, y: Float, action: Int) -> Unit = { _, _, _ -> }
     var onCollapseRequested: () -> Unit = {}
+    val hud = GestureHudView(context)
 
     init {
         val blocker = View(context).apply {
@@ -39,6 +41,18 @@ class ExpandedOverlayView(context: Context) : FrameLayout(context) {
             }
         }
         addView(handle, LayoutParams(handleSize, handleSize, Gravity.TOP or Gravity.END))
+
+        hud.attach(this)
+    }
+
+    override val density: Float
+        get() = resources.displayMetrics.density
+
+    override fun viewWidthPx(): Int = width
+
+    override fun systemGestureInsetsPx(): Pair<Int, Int> {
+        val insets = rootWindowInsets?.systemGestureInsets
+        return (insets?.left ?: 0) to (insets?.right ?: 0)
     }
 
     companion object {

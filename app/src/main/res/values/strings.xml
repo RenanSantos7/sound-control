@@ -15,6 +15,12 @@
     <string name="action_stop_service">Parar serviço</string>
     <string name="action_collapse">Recolher sobreposição</string>
     <string name="action_expand">Reabrir sobreposição</string>
+    <string name="hud_play">▶ Reproduzir</string>
+    <string name="hud_pause">⏸ Pausar</string>
+    <string name="hud_next">⏭ Próxima</string>
+    <string name="hud_previous">⏮ Anterior</string>
+    <string name="hud_volume">Volume: %1$d%%</string>
+    <string name="hud_unavailable">Player indisponível</string>
     <string name="permission_denied_message">Permissão de notificações negada. Você pode concedê-la nas configurações do app.</string>
     <string name="notification_channel_name">Media control</string>
     <string name="notification_title">Sound Control is active</string>
