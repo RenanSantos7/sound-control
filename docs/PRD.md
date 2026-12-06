@@ -12,8 +12,8 @@
 | 1.0    | 2026-12-03 | Criação                                     |
 | 1.1    | 2026-12-05 | Redução da versão mínima para API 34        |
 | 1.2    | 2026-12-05 | Pausa da mídia ao encerrar o serviço        |
+| 1.3    | 2026-12-06 | Tile, tema escuro e ajustes visuais         |
 
----
 
 ## 1. Resumo Executivo
 
@@ -26,8 +26,6 @@
   - Estabilidade contínua do serviço em primeiro plano durante trajetos de pelo menos **120 minutos** sem encerramento pelo sistema operacional.
   - Fluxo completo de concessão de permissões e ativação inicial concluído em até **60 segundos** na primeira abertura do aplicativo.
 
----
-
 ## 2. Visão Geral
 
 ### 2.1 Escopo do Produto
@@ -39,6 +37,8 @@ O produto consiste em um aplicativo Android nativo (Kotlin), voltado para uso pe
 - Sobreposição visual semitransparente (`hsla(0, 0%, 35%, 70%)` / `#B3595959` em ARGB) com manutenção de tela ativa (`FLAG_KEEP_SCREEN_ON` enquanto expandida) e bloqueio de toque para o aplicativo subjacente.
 - Motor de gestos com rejeição de bordas laterais, trava de eixo (*Axis Lock*), ajuste contínuo relativo de volume de mídia, controle de sessões de mídia ativas de qualquer player compatível com o Android, retorno háptico diferenciado e HUD visual efêmero.
 - Alça discreta para recolher a sobreposição em uma **aba flutuante lateral** arrastável verticalmente, permitindo interagir com o aplicativo de fundo e reabrir a sobreposição com um toque.
+- Tile na central de controles rápidos do Android para iniciar ou parar o serviço sem abrir o aplicativo.
+- Tema escuro fixo com Material You e ícone de launcher lilás (`#6750A4`), com triângulo de play branco.
 
 ### 2.2 Público-Alvo
 
@@ -51,15 +51,11 @@ O produto consiste em um aplicativo Android nativo (Kotlin), voltado para uso pe
 - **Proteção contra toques acidentais**: impede que toques feitos para controlar o som acionem rotas, anúncios ou menus no aplicativo de navegação exibido atrás.
 - **Visibilidade preservada do GPS**: a transparência escura mantém rotas e instruções legíveis, reduz o ofuscamento e preserva o controle imediato ao recolher para a aba lateral.
 
----
-
 ## 3. Papéis de Usuário
 
 | Papel de Usuário | Permissões e Responsabilidades |
 | ---------------- | ------------------------------ |
-| **Motorista**    | Conceder as permissões de sistema solicitadas (sobreposição sobre outros apps, acesso a notificações e envio de notificações); iniciar e encerrar o serviço de controle; operar gestos na sobreposição expandida; recolher a sobreposição pela alça lateral, reposicionar verticalmente a aba flutuante e reexpandir a sobreposição. |
-
----
+| **Motorista**    | Conceder as permissões de sistema solicitadas (sobreposição sobre outros apps, acesso a notificações e envio de notificações); iniciar e encerrar o serviço pelo app ou pelo tile da central de controles; operar gestos na sobreposição expandida; recolher a sobreposição pela alça lateral ou ao bloquear manualmente a tela, reposicionar verticalmente a aba flutuante e reexpandir a sobreposição. |
 
 ## 4. Fluxos de Usuário
 
@@ -109,7 +105,21 @@ flowchart TD
     J -- "Nao" --> L["Cancelar sem acao ao soltar"]
 ```
 
----
+### 4.4 Fluxo do Tile e do Bloqueio Manual
+
+```mermaid
+flowchart TD
+    A["Toque no Tile"] --> B{"Tela bloqueada?"}
+    B -- "Sim" --> C["Nenhuma acao"]
+    B -- "Nao" --> D{"Permissoes concedidas?"}
+    D -- "Nao" --> E["Abrir onboarding e exibir Toast"]
+    D -- "Sim" --> F{"Servico ativo?"}
+    F -- "Nao" --> G["Iniciar servico e tile mostra Desativar"]
+    F -- "Sim" --> H["Parar servico, pausar midia e tile mostra Ativar"]
+    I["Bloqueio manual com sobreposicao expandida"] --> J["Recolher para aba flutuante"]
+    J --> K["Aba oculta na tela de bloqueio e restaurada ao desbloquear"]
+```
+
 
 ## 5. Requisitos Funcionais
 
@@ -123,11 +133,19 @@ flowchart TD
 - **RF008** (*Motorista*): Ao reconhecer um toque simples na área válida da sobreposição expandida (sem exceder a *deadzone* de arraste), o aplicativo deve alternar entre **Play** e **Pause** na sessão de mídia ativa selecionada conforme **RN001**.
 - **RF009** (*Motorista*): Ao reconhecer um arraste vertical após a *deadzone*, o aplicativo deve ajustar o volume da stream de mídia do sistema (`STREAM_MUSIC`) de forma **contínua e relativa** ao ponto inicial do toque: arrastar para cima aumenta o volume e arrastar para baixo reduz o volume, avançando ou recuando 1 degrau discreto de volume a cada intervalo fixo de deslocamento vertical (padrão inicial de **20 dp** por degrau).
 - **RF010** (*Motorista*): Ao reconhecer um arraste horizontal que ultrapasse o limiar mínimo de distância (padrão inicial de **64 dp**), o aplicativo deve acionar **Próxima música** (arraste para a direita) ou **Música anterior** (arraste para a esquerda) na sessão de mídia ativa selecionada conforme **RN001**, disparando exatamente **1 comando por gesto** independentemente de quanto o dedo continue deslizando antes de soltar.
-- **RF011** (*Motorista*): Sempre que um gesto válido for reconhecido ou durante ajuste contínuo de volume, o aplicativo deve exibir um HUD visual efêmero centralizado na sobreposição (ícone de Play/Pause, Próxima/Anterior ou barra/percentual de volume) que desaparece automaticamente **1.000 ms** após a conclusão ou última atualização do gesto.
+- **RF011** (*Motorista*): Sempre que um gesto válido for reconhecido ou durante ajuste contínuo de volume, o aplicativo deve exibir um HUD visual efêmero centralizado na sobreposição, com ícones e duração conforme **RF017**.
 - **RF012** (*Motorista*): O aplicativo deve emitir feedback háptico diferenciado conforme **RN004** para cada evento reconhecido (Play, Pause, degrau de volume, limite mínimo/máximo de volume e troca de faixa).
 - **RF013** (*Motorista*): Ao encerrar o serviço pelo botão da tela inicial ou pela ação da notificação persistente, o aplicativo deve remover imediatamente a sobreposição e a aba flutuante da tela, restaurar o comportamento padrão de bloqueio/apagamento da tela e finalizar a notificação persistente.
 
-- **RF014** (*Motorista*): Ao encerrar o serviço por qualquer caminho — botão da tela inicial, ação da notificação persistente, revogação de permissão ou encerramento inesperado —, o aplicativo deve enviar o comando **Pause** à sessão de mídia selecionada conforme **RN001**, desde que seu estado seja `PLAYING`. A remoção das janelas e da notificação não deve depender da resposta do player.
+- **RF014** (*Motorista*): Ao encerrar o serviço por qualquer caminho — botão da tela inicial, ação da notificação persistente, tile da central de controles, revogação de permissão ou encerramento inesperado —, o aplicativo deve enviar o comando **Pause** à sessão de mídia selecionada conforme **RN001**, desde que seu estado seja `PLAYING`. A remoção das janelas e da notificação não deve depender da resposta do player.
+
+- **RF015** (*Motorista*): O aplicativo deve oferecer um **Tile na central de controles rápidos** que alterna (*toggle*) iniciar e parar o serviço sem abrir o app. No estado inativo deve exibir o ícone `play` e o rótulo **"Ativar Sound Control"**; no estado ativo, o ícone `pause` e o rótulo **"Desativar Sound Control"**. Sem as permissões de **RF001**, o toque deve abrir o onboarding e exibir um `Toast` explicativo; com a tela bloqueada o toque não deve ter efeito. A parada pelo tile segue **RF013** e **RF014**.
+
+- **RF016** (*Motorista*): O aplicativo deve adotar **tema escuro fixo** com Material You (cores dinâmicas em modo escuro), incluindo o onboarding. O ícone de launcher deve usar `#6750A4` com triângulo de play branco. Com a Activity do app em primeiro plano, o conteúdo da barra de status deve ser branco; sobre **outros apps**, o contraste da barra é definido pelo sistema/app subjacente.
+
+- **RF017** (*Motorista*): O HUD deve usar ícones **Font Awesome Free**: `play`, `pause`, `forward-step`, `backward-step` e `volume-high` em `classic/solid`, e `circle-xmark` em `classic/regular` (outline). A entrada deve ser **fade + zoom de 300 ms** e a saída **fade de 150 ms**, ambas com `ease-in-out`; todos os ícones devem ter `contentDescription`. Para gestos que não sejam de volume, o HUD desaparece **1.000 ms** após a última atualização; para volume, aparece no **primeiro degrau efetivo**, permanece visível enquanto o dedo estiver no eixo vertical e desaparece **300 ms** após `ACTION_UP`.
+
+- **RF018** (*Motorista*): Ao bloquear manualmente a tela com a sobreposição expandida, o aplicativo deve **recolher a sobreposição para a aba flutuante**, sem encerrar o serviço. A aba não deve ser exibida na tela de bloqueio e deve reaparecer na mesma posição ao desbloquear. `FLAG_KEEP_SCREEN_ON` continua aplicado somente no estado expandido (**RF004**, **RF006**).
 
 ---
 
@@ -171,6 +189,14 @@ flowchart TD
 
 - **CA009** (vinculado a **RF014**, **RN001**): Com um player em reprodução, acionar "Parar" na notificação ou no aplicativo pausa a faixa atual em até 100 ms, sem travar a remoção da sobreposição, da aba e da notificação; sem sessão ativa, o encerramento ocorre normalmente, sem erro.
 
+- **CA010** (vinculado a **RF015**, **RF013**, **RF014**): O tile inicia e para o serviço sem abrir o app; o rótulo alterna entre "Ativar Sound Control" e "Desativar Sound Control" e o ícone entre `play` e `pause`; sem permissões, abre o onboarding com `Toast`; toques com a tela bloqueada não têm efeito; a parada pelo tile pausa a mídia e remove janelas/notificação.
+
+- **CA011** (vinculado a **RF016**): O app usa tema escuro fixo com Material You, inclusive no onboarding; o ícone de launcher é `#6750A4` com triângulo branco; com o app em primeiro plano os ícones da barra de status são brancos, e sobre outros apps o contraste é gerenciado pelo sistema.
+
+- **CA012** (vinculado a **RF017**, **RF011**): O HUD entra com fade + zoom de 300 ms e sai com fade de 150 ms, ambos `ease-in-out`, usando os ícones definidos; nos gestos não relacionados a volume desaparece em 1.000 ms; no volume aparece no primeiro degrau, permanece durante o arraste e some 300 ms após soltar.
+
+- **CA013** (vinculado a **RF018**, **RF006**): Bloquear manualmente a tela com a sobreposição expandida recolhe para a aba sem encerrar o serviço; a aba não aparece na tela de bloqueio e volta na mesma posição ao desbloquear.
+
 ---
 
 ## 9. Análise de Riscos
@@ -182,6 +208,7 @@ flowchart TD
 | Conflito entre a alça/aba flutuante na borda e o gesto de *Voltar* nativo do Android | Média | Médio | Posicionar a alça/aba preferencialmente fora da zona de maior incidência ou aplicar área de exclusão de gesto do sistema pontual apenas sobre o retângulo da aba flutuante, mantendo o restante da borda rejeitado pelo detector (**RN002**). |
 | Players específicos ignorarem comandos de sessão quando suspensos há muito tempo em segundo plano | Média | Baixo | Priorizar sessão `PLAYING` e recorrer à sessão mais recente via controle de transporte padrão (**RN001**), validando nos principais apps de mídia instalados no dispositivo pessoal. |
 | Opacidade de 70% (`#B3595959`) prejudicar leitura do GPS sob luz solar intensa direta | Média | Médio | Validar visibilidade sob sol forte nos primeiros testes reais no veículo antes de congelar o valor final no build de uso pessoal. |
+| Início de FGS a partir do tile da central de controles ser bloqueado por restrições de segundo plano | Média | Médio | Tratar o clique do tile como ação explícita do usuário, validar em API 34 e 36 e manter o fallback de abrir o app quando faltarem permissões. |
 
 ---
 
@@ -189,7 +216,6 @@ flowchart TD
 
 Ficam explicitamente **fora do escopo** deste produto/versão:
 
-- **Quick Settings Tile** (atalho na barra de configurações rápidas do Android para iniciar/alternar o app).
 - **Auto-início por Bluetooth** (detecção automática de conexão com o som/multimídia do carro para iniciar ou parar o serviço).
 - **Tela de configurações e personalização** (sliders de opacidade, escolha de cores, remapeamento de gestos ou ajuste de sensibilidade via interface pelo usuário).
 - **Publicação e adequação às políticas da Google Play Store** (app destinado exclusivamente a uso pessoal com instalação direta).

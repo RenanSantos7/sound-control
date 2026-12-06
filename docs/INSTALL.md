@@ -29,7 +29,8 @@ adb install -r app\build\outputs\apk\debug\app-debug.apk
 2. Toque em Iniciar serviço. A sobreposição expandida aparece imediatamente e mantém a tela ligada.
 3. Toque para Play/Pause, arraste verticalmente para volume e horizontalmente para trocar faixa.
 4. Toque na alça no topo à direita para recolher para a aba lateral; toque na aba para reabrir.
-5. Para encerrar, use a ação **Stop** da notificação persistente ou o botão Parar serviço com a sobreposição recolhida. A música em reprodução é pausada.
+5. Para encerrar, use a ação **Stop** da notificação persistente, o botão Parar serviço com a sobreposição recolhida ou o tile "Desativar Sound Control" na central de controles. A música em reprodução é pausada.
+6. O tile alterna entre "Ativar Sound Control" e "Desativar Sound Control" e mostra o estado do serviço; sem permissões, abre o onboarding. Bloquear a tela manualmente com a sobreposição expandida recolhe para a aba.
 
 ## Limitações conhecidas
 

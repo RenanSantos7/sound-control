@@ -28,7 +28,9 @@ App Android nativo em **Kotlin** para uso pessoal (instalação direta via APK, 
 3. **Overlay expandida**: `View` adicionada via `WindowManager` com `TYPE_APPLICATION_OVERLAY`; fundo `#B3595959` (`hsla(0, 0%, 35%, 70%)`), tocável sem repassar eventos ao app de baixo, `FLAG_KEEP_SCREEN_ON` **somente** enquanto expandida. Alça de recolher com alvo mínimo de 48 × 48 dp; aba flutuante arrastável na borda com alvo mínimo de 48 × 72 dp e reabertura em até 150 ms. Remover as janelas ao parar, revogar permissões ou encerrar o serviço (RNF005).
 4. **Gestos**: implemente o detector como máquina de estados isolada da UI, produzindo ações de domínio (`GestureAction`). Regras puras e constantes isoladas para calibração: borda = `systemGestureInsets` + 28 dp (mínimo 28 dp de cada lado), *deadzone* 16 dp, trava de eixo após a deadzone, limiar horizontal 64 dp, exatamente um comando de faixa por gesto e volume relativo ao nível atual de `STREAM_MUSIC` no instante da trava (20 dp por degrau, sem salto inicial). Injete os *insets* e as medidas no detector em vez de consultar o Android dentro dele.
 5. **Mídia**: use `MediaSessionManager` + `MediaController`, habilitados pelo acesso a notificações. Selecione a primeira sessão `PLAYING`; se nenhuma estiver tocando, a mais recente; se não houver sessão, emita feedback neutro sem travar a overlay (RN001). `AudioManager.dispatchMediaKeyEvent` não permite essa seleção e não deve ser usado como implementação principal. Ao encerrar o serviço, envie `Pause` à sessão selecionada por RN001 se ela estiver `PLAYING` (RF014), sem bloquear a remoção das janelas e da notificação. Encapsule a escolha atrás de uma interface de domínio (por exemplo, `MediaController` do domínio, implementada por `MediaSessionController`) para trocar a estratégia sem afetar o restante. Ajuste de volume via `AudioManager` sobre `STREAM_MUSIC`.
-6. **Feedback**: padrões hápticos distintos por evento (RN004) e HUD central que some 1.000 ms após a última atualização do gesto. Comando e háptica devem ocorrer em até 100 ms após o reconhecimento (RNF002).
+6. **Feedback**: padrões hápticos distintos por evento (RN004); comando e háptica em até 100 ms (RNF002). O HUD central usa ícones com `contentDescription`, entra com fade + zoom de 300 ms e sai com fade de 150 ms, ambos `ease-in-out`; desaparece em 1.000 ms nos gestos gerais e, no volume, aparece no primeiro degrau, permanece durante o arraste e some 300 ms após `ACTION_UP` (RF017).
+7. **Tema e ícones**: tema escuro fixo com Material You (cores dinâmicas em modo escuro) inclusive no onboarding, ícone de launcher `#6750A4` com triângulo de play branco e conteúdo branco na barra de status com o app em primeiro plano; sobre outros apps o contraste é do sistema (RF016). Use Font Awesome Free (SVGs convertidos em `VectorDrawable`): `chevron-down` na alça, `chevron-left` na aba, `play`/`pause`/`forward-step`/`backward-step`/`volume-high` em `classic/solid`, `circle-xmark` em `classic/regular` (outline).
+8. **Tile e bloqueio**: tile da central com toggle iniciar/parar, ícones `play`/`pause`, rótulos "Ativar Sound Control"/"Desativar Sound Control", state holder do estado ativo e `Toast` quando faltam permissões; sem efeito com a tela bloqueada (RF015). Bloqueio manual com a sobreposição expandida recolhe para a aba, que não aparece na tela de bloqueio e retorna ao desbloquear; `FLAG_KEEP_SCREEN_ON` continua apenas no estado expandido (RF018).
 
 ## Estrutura prevista
 
@@ -39,7 +41,9 @@ app/src/main/java/<namespace>/
 ├── overlay/                 # OverlayWindowController.kt, ExpandedOverlayView.kt, FloatingTabView.kt
 ├── gesture/                 # GestureInterpreter.kt — regras puras de interpretação e trava de eixo
 ├── media/                   # MediaSessionController.kt, MediaNotificationListener.kt, VolumeController.kt
-└── feedback/                # HapticController.kt, GestureHud.kt
+├── feedback/                # HapticController.kt, GestureHud.kt
+└── quicksettings/           # ControlTileService.kt — tile da central de controles
+app/src/main/res/drawable/   # ícone de launcher e VectorDrawables do Font Awesome
 app/src/test/                # testes unitários
 app/src/androidTest/         # testes instrumentados
 ```
@@ -72,14 +76,14 @@ Se o projeto usar ktlint ou detekt, rode-os antes de finalizar uma tarefa.
 
 ## Permissões e privacidade
 
-- Declare no `AndroidManifest.xml` apenas o necessário: `SYSTEM_ALERT_WINDOW`, `FOREGROUND_SERVICE` (com o tipo adequado à API 34+) e `POST_NOTIFICATIONS`; `BIND_NOTIFICATION_LISTENER_SERVICE` é aplicada como `android:permission` do serviço listener, nunca como `uses-permission` (é protegida, só para apps do sistema).
+- Declare no `AndroidManifest.xml` apenas o necessário: `SYSTEM_ALERT_WINDOW`, `FOREGROUND_SERVICE` (com o tipo adequado à API 34+) e `POST_NOTIFICATIONS`; `BIND_NOTIFICATION_LISTENER_SERVICE` e `BIND_QUICK_SETTINGS_TILE` são aplicadas como `android:permission` dos respectivos serviços, nunca como `uses-permission` (são protegidas, só para apps do sistema).
 - Sempre explique ao usuário **por que** cada permissão é pedida, antes de abrir a tela de configurações do sistema, e trate negação e revogação sem pressupor que o estado concedido permanece válido.
 - Não colete, armazene nem envie dados de mídia ou de toque para fora do dispositivo.
 
 ## Testes
 
 - **Unitários**: deadzone, trava de eixo e rejeição de bordas; limiar de 64 dp e unicidade do comando de faixa; degraus e limites de volume; seleção de sessão conforme RN001.
-- **Instrumentados**: concessão/revogação de permissões, ciclo de vida do serviço, expandir/recolher e encerramento com remoção das janelas.
+- **Instrumentados**: concessão/revogação de permissões, ciclo de vida do serviço, expandir/recolher, tile (toggle, rótulo e permissões) e encerramento com remoção das janelas.
 - Corrija ou adicione testes junto com toda mudança de comportamento.
 - Validação em API 34 (mínimo) e API 36 (alvo): `gradlew.bat testDebugUnitTest`, `gradlew.bat connectedDebugAndroidTest` e `gradlew.bat assembleDebug`. Ensaios de interação devem ocorrer estacionados; metas de uso veicular não devem ser declaradas validadas sem protocolo controlado.
 
