@@ -98,4 +98,4 @@ Se o projeto usar ktlint ou detekt, rode-os antes de finalizar uma tarefa.
     - `fix: :adhesive_bandage: restore screen timeout on service stop`
     - `refactor: :recycle: isolate media session selection`
     - `docs: :memo: align AGENTS.md with PRD and plan`
-- **Faça o commit do código** depois de cada tarefa que for concluída.
+- **Faça o commit do código** depois de cada fase do plano de implementação que for concluída.
