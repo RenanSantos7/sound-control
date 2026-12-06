@@ -33,7 +33,7 @@ Construir do zero um aplicativo Android nativo em Kotlin para API 34+ (com `targ
 13. Aplicar tema escuro fixo com Material You (cores dinâmicas em modo escuro) no onboarding e nas telas do app, ícone de launcher `#6750A4` com triângulo branco e ajuste do conteúdo da barra de status quando o app estiver em primeiro plano (RF016/CA011).
 14. Integrar Font Awesome Free como SVGs convertidos em `VectorDrawable`: `chevron-down` na alça, `chevron-left` na aba, `play`, `pause`, `forward-step`, `backward-step` e `volume-high` em `classic/solid`, e `circle-xmark` em `classic/regular` (outline), todos com `contentDescription` (RF017).
 15. Ajustar o HUD: entrada fade + zoom de 300 ms e saída fade de 150 ms, ambas com `ease-in-out`; 1.000 ms para gestos gerais; no volume, início no primeiro degrau, persistência durante o arraste e 300 ms após `ACTION_UP` (RF017/CA012).
-16. Implementar `TileService` com toggle iniciar/parar, state holder do estado ativo, ícones `play`/`pause`, rótulos "Ativar Sound Control"/"Desativar Sound Control", `Toast` e abertura do onboarding sem permissões, nenhuma ação com tela bloqueada e recolhimento para a aba no bloqueio manual (RF015/RF018/CA010/CA013).
+16. Implementar `TileService` com toggle iniciar/parar, state holder do estado ativo, ícone do app (`#6750A4` com triângulo de play branco), rótulos "Ativar Sound Control"/"Desativar Sound Control", `Toast` e abertura do onboarding sem permissões, nenhuma ação com tela bloqueada e recolhimento para a aba no bloqueio manual (RF015/RF018/CA010/CA013).
 
 ### Fase 6 — Verificação e entrega
 

@@ -136,18 +136,16 @@ flowchart TD
 - **RF011** (*Motorista*): Sempre que um gesto válido for reconhecido ou durante ajuste contínuo de volume, o aplicativo deve exibir um HUD visual efêmero centralizado na sobreposição, com ícones e duração conforme **RF017**.
 - **RF012** (*Motorista*): O aplicativo deve emitir feedback háptico diferenciado conforme **RN004** para cada evento reconhecido (Play, Pause, degrau de volume, limite mínimo/máximo de volume e troca de faixa).
 - **RF013** (*Motorista*): Ao encerrar o serviço pelo botão da tela inicial ou pela ação da notificação persistente, o aplicativo deve remover imediatamente a sobreposição e a aba flutuante da tela, restaurar o comportamento padrão de bloqueio/apagamento da tela e finalizar a notificação persistente.
-
 - **RF014** (*Motorista*): Ao encerrar o serviço por qualquer caminho — botão da tela inicial, ação da notificação persistente, tile da central de controles, revogação de permissão ou encerramento inesperado —, o aplicativo deve enviar o comando **Pause** à sessão de mídia selecionada conforme **RN001**, desde que seu estado seja `PLAYING`. A remoção das janelas e da notificação não deve depender da resposta do player.
-
-- **RF015** (*Motorista*): O aplicativo deve oferecer um **Tile na central de controles rápidos** que alterna (*toggle*) iniciar e parar o serviço sem abrir o app. No estado inativo deve exibir o ícone `play` e o rótulo **"Ativar Sound Control"**; no estado ativo, o ícone `pause` e o rótulo **"Desativar Sound Control"**. Sem as permissões de **RF001**, o toque deve abrir o onboarding e exibir um `Toast` explicativo; com a tela bloqueada o toque não deve ter efeito. A parada pelo tile segue **RF013** e **RF014**.
-
+- **RF015** (*Motorista*): O aplicativo deve oferecer um **Tile na central de controles rápidos** que alterna (*toggle*) iniciar e parar o serviço sem abrir o app. 
+  - **RF015.1**: O tile deve usar o ícone do app;
+  - **RF015.2**: No estado inativo, o tile deve exibir o rótulo **"Ativar Sound Control"**;
+  - **RF015.3**: No estado ativo, o tile deve exibir o rótulo **"Desativar Sound Control"**.
+  - **RF015.4**: Sem as permissões de **RF001**, o toque deve abrir o onboarding e exibir um `Toast` explicativo;
+  - **RF015.5**: Com a tela bloqueada o toque não deve ter efeito.
 - **RF016** (*Motorista*): O aplicativo deve adotar **tema escuro fixo** com Material You (cores dinâmicas em modo escuro), incluindo o onboarding. O ícone de launcher deve usar `#6750A4` com triângulo de play branco. Com a Activity do app em primeiro plano, o conteúdo da barra de status deve ser branco; sobre **outros apps**, o contraste da barra é definido pelo sistema/app subjacente.
-
 - **RF017** (*Motorista*): O HUD deve usar ícones **Font Awesome Free**: `play`, `pause`, `forward-step`, `backward-step` e `volume-high` em `classic/solid`, e `circle-xmark` em `classic/regular` (outline). A entrada deve ser **fade + zoom de 300 ms** e a saída **fade de 150 ms**, ambas com `ease-in-out`; todos os ícones devem ter `contentDescription`. Para gestos que não sejam de volume, o HUD desaparece **1.000 ms** após a última atualização; para volume, aparece no **primeiro degrau efetivo**, permanece visível enquanto o dedo estiver no eixo vertical e desaparece **300 ms** após `ACTION_UP`.
-
 - **RF018** (*Motorista*): Ao bloquear manualmente a tela com a sobreposição expandida, o aplicativo deve **recolher a sobreposição para a aba flutuante**, sem encerrar o serviço. A aba não deve ser exibida na tela de bloqueio e deve reaparecer na mesma posição ao desbloquear. `FLAG_KEEP_SCREEN_ON` continua aplicado somente no estado expandido (**RF004**, **RF006**).
-
----
 
 ## 6. Regras de Negócio
 
@@ -164,8 +162,6 @@ flowchart TD
   - **Troca de faixa (Próxima / Anterior)**: 1 pulso firme único no momento em que o limiar horizontal (**RF010**) for cruzado.
 - **RN005 — Sem salto inicial de volume**: O ajuste contínuo de volume deve sempre partir do nível atual de `STREAM_MUSIC` no instante em que o eixo vertical é travado, sendo proibido mapear a posição absoluta Y da tela para um percentual absoluto de volume.
 
----
-
 ## 7. Requisitos Não-Funcionais
 
 - **RNF001 — Plataforma e compatibilidade**: Desenvolvido em linguagem **Kotlin** nativa para **Android 14+ (API 34 ou superior)**, com `targetSdk` 36, compatível com qualquer aplicativo reprodutor de mídia que exponha sessão padrão de mídia do Android.
@@ -173,8 +169,6 @@ flowchart TD
 - **RNF003 — Estabilidade em longa duração**: O serviço em primeiro plano deve operar continuamente por no mínimo **120 minutos** sem vazamento perceptível de memória e sem interrupção durante a alternância entre estado expandido e aba flutuante.
 - **RNF004 — Consumo visual mínimo sobre o app de fundo**: Quando nenhum gesto estiver em andamento (após o desaparecimento do HUD efêmero de **RF011**), a sobreposição expandida deve exibir apenas o fundo `#B3595959` e a alça discreta de recolhimento, sem texto contínuo ou cards permanentes no centro da tela.
 - **RNF005 — Segurança contra travamento de tela**: Caso o serviço seja encerrado inesperadamente ou as permissões necessárias sejam revogadas enquanto em execução, as views de sobreposição/aba devem ser removidas e o estado padrão de tempo limite de tela do sistema deve ser restaurado sem exigir reinicialização do aparelho.
-
----
 
 ## 8. Critérios de Aceite
 
@@ -189,15 +183,13 @@ flowchart TD
 
 - **CA009** (vinculado a **RF014**, **RN001**): Com um player em reprodução, acionar "Parar" na notificação ou no aplicativo pausa a faixa atual em até 100 ms, sem travar a remoção da sobreposição, da aba e da notificação; sem sessão ativa, o encerramento ocorre normalmente, sem erro.
 
-- **CA010** (vinculado a **RF015**, **RF013**, **RF014**): O tile inicia e para o serviço sem abrir o app; o rótulo alterna entre "Ativar Sound Control" e "Desativar Sound Control" e o ícone entre `play` e `pause`; sem permissões, abre o onboarding com `Toast`; toques com a tela bloqueada não têm efeito; a parada pelo tile pausa a mídia e remove janelas/notificação.
+- **CA010** (vinculado a **RF015**, **RF013**, **RF014**): O tile inicia e para o serviço sem abrir o app; o rótulo alterna entre "Ativar Sound Control" e "Desativar Sound Control" e o ícone é o do app (`#6750A4` com triângulo de play branco); sem permissões, abre o onboarding com `Toast`; toques com a tela bloqueada não têm efeito; a parada pelo tile pausa a mídia e remove janelas/notificação.
 
 - **CA011** (vinculado a **RF016**): O app usa tema escuro fixo com Material You, inclusive no onboarding; o ícone de launcher é `#6750A4` com triângulo branco; com o app em primeiro plano os ícones da barra de status são brancos, e sobre outros apps o contraste é gerenciado pelo sistema.
 
 - **CA012** (vinculado a **RF017**, **RF011**): O HUD entra com fade + zoom de 300 ms e sai com fade de 150 ms, ambos `ease-in-out`, usando os ícones definidos; nos gestos não relacionados a volume desaparece em 1.000 ms; no volume aparece no primeiro degrau, permanece durante o arraste e some 300 ms após soltar.
 
 - **CA013** (vinculado a **RF018**, **RF006**): Bloquear manualmente a tela com a sobreposição expandida recolhe para a aba sem encerrar o serviço; a aba não aparece na tela de bloqueio e volta na mesma posição ao desbloquear.
-
----
 
 ## 9. Análise de Riscos
 
@@ -210,8 +202,6 @@ flowchart TD
 | Opacidade de 70% (`#B3595959`) prejudicar leitura do GPS sob luz solar intensa direta | Média | Médio | Validar visibilidade sob sol forte nos primeiros testes reais no veículo antes de congelar o valor final no build de uso pessoal. |
 | Início de FGS a partir do tile da central de controles ser bloqueado por restrições de segundo plano | Média | Médio | Tratar o clique do tile como ação explícita do usuário, validar em API 34 e 36 e manter o fallback de abrir o app quando faltarem permissões. |
 
----
-
 ## 10. Não-Objetivos
 
 Ficam explicitamente **fora do escopo** deste produto/versão:
@@ -220,8 +210,6 @@ Ficam explicitamente **fora do escopo** deste produto/versão:
 - **Tela de configurações e personalização** (sliders de opacidade, escolha de cores, remapeamento de gestos ou ajuste de sensibilidade via interface pelo usuário).
 - **Publicação e adequação às políticas da Google Play Store** (app destinado exclusivamente a uso pessoal com instalação direta).
 - **Suporte a versões anteriores ao Android 14** (compatibilidade retroativa com API < 34 não será mantida).
-
----
 
 ## 11. Premissas e Questões em Aberto
 
