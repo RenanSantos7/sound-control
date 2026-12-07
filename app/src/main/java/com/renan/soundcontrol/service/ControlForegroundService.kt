@@ -5,6 +5,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.content.pm.ServiceInfo
 import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
@@ -21,7 +22,6 @@ import com.renan.soundcontrol.overlay.OverlayWindowController
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
@@ -47,7 +47,11 @@ class ControlForegroundService : Service() {
     override fun onCreate() {
         super.onCreate()
         NotificationFactory.createChannel(this)
-        startForeground(NotificationFactory.NOTIFICATION_ID, NotificationFactory.build(this))
+        startForeground(
+            NotificationFactory.NOTIFICATION_ID,
+            NotificationFactory.build(this),
+            ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE,
+        )
         media = MediaSessionController(this)
         volume = AudioVolumeController(this)
         haptics = AndroidHapticController(this)
