@@ -36,18 +36,30 @@ app/src/main/java/com/renan/soundcontrol/
 └── quicksettings/           # ControlTileService (Quick Settings Tile)
 ```
 
-## Compilação e Testes
+## Compilação, Instalação e Testes
 
 No terminal (Windows):
 
 ```powershell
-# Compilar o APK de debug
-.\gradlew.bat assembleDebug
+# Compilar o APK de release (assinado para instalação direta)
+.\gradlew.bat assembleRelease
+
+# Instalar o APK de release via ADB
+adb install -r app/build/outputs/apk/release/app-release.apk
+
+# Compilar e instalar o APK de debug diretamente via Gradle
+.\gradlew.bat installDebug
+
+# Conceder permissão de sobreposição via ADB (opcional para testes)
+adb shell appops set com.renan.soundcontrol SYSTEM_ALERT_WINDOW allow
+
+# Iniciar o aplicativo no dispositivo
+adb shell am start -n com.renan.soundcontrol/.MainActivity
 
 # Executar testes unitários
 .\gradlew.bat testDebugUnitTest
 
-# Executar testes instrumentados (exige dispositivo ou emulador ativo)
+# Executar testes instrumentados
 .\gradlew.bat connectedDebugAndroidTest
 
 # Executar análise estática (lint)
