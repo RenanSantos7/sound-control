@@ -51,8 +51,8 @@ Lista derivada de `.agents/PLAN.md` e `docs/PRD.md`. Antes de executar mudanças
 
 ## Fase 7 - Documentação
 
-- [ ] **T34**: Escrever README do repositório.
-- [ ] **T35 — Adicionar Licença open source**: Adicionar licença AGPL.
+- [x] **T34 — Escrever README do repositório**. Documentar visão geral, funcionalidades, requisitos, comandos de compilação/teste e licença. Resultado: `README.md` criado na raiz.
+- [x] **T35 — Adicionar Licença open source**. Adicionar licença AGPL v3.0. Resultado: `LICENSE` (AGPL-3.0) adicionado na raiz.
 
 ## Fora de escopo
 
