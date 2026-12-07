@@ -4,10 +4,12 @@ import android.content.Context
 import android.content.res.ColorStateList
 import android.graphics.Color
 import android.graphics.PixelFormat
+import android.graphics.drawable.GradientDrawable
 import android.view.Gravity
 import android.view.MotionEvent
 import android.view.View
 import android.view.WindowManager
+import android.view.animation.AccelerateDecelerateInterpolator
 import android.widget.FrameLayout
 import android.widget.ImageView
 import com.renan.soundcontrol.R
@@ -20,7 +22,10 @@ class ExpandedOverlayView(context: Context) : FrameLayout(context), GestureSourc
 
     init {
         val blocker = View(context).apply {
-            setBackgroundColor(Color.argb(0xB3, 0x59, 0x59, 0x59))
+            background = GradientDrawable().apply {
+                setColor(Color.argb(0x80, 0x0, 0x0, 0x0))
+                setStroke(8, 0xFF6750A4.toInt())
+            }
             setOnTouchListener { _, event ->
                 onTouchConsumed(event.x, event.y, event.actionMasked)
                 if (event.actionMasked == MotionEvent.ACTION_UP) performClick()
@@ -37,7 +42,6 @@ class ExpandedOverlayView(context: Context) : FrameLayout(context), GestureSourc
             setImageResource(R.drawable.fa_chevron_down)
             imageTintList = ColorStateList.valueOf(Color.WHITE)
             scaleType = ImageView.ScaleType.CENTER
-            setBackgroundColor(Color.argb(0x66, 0x59, 0x59, 0x59))
             contentDescription = context.getString(R.string.action_collapse)
             setOnClickListener { onCollapseRequested() }
             setOnTouchListener { view, event ->
@@ -48,6 +52,24 @@ class ExpandedOverlayView(context: Context) : FrameLayout(context), GestureSourc
         addView(handle, LayoutParams(handleSize, handleSize, Gravity.TOP or Gravity.END))
 
         hud.attach(this)
+    }
+
+    fun animateIn(durationMs: Long = 150L) {
+        alpha = 0f
+        animate()
+            .alpha(1f)
+            .setDuration(durationMs)
+            .setInterpolator(AccelerateDecelerateInterpolator())
+            .start()
+    }
+
+    fun animateOut(durationMs: Long = 150L, onEnd: () -> Unit) {
+        animate()
+            .alpha(0f)
+            .setDuration(durationMs)
+            .setInterpolator(AccelerateDecelerateInterpolator())
+            .withEndAction(onEnd)
+            .start()
     }
 
     override val density: Float
@@ -61,7 +83,7 @@ class ExpandedOverlayView(context: Context) : FrameLayout(context), GestureSourc
     }
 
     companion object {
-        private const val HANDLE_DP = 48
+        private const val HANDLE_DP = 64f
 
         fun layoutParams(): WindowManager.LayoutParams = WindowManager.LayoutParams(
             WindowManager.LayoutParams.MATCH_PARENT,

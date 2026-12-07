@@ -49,6 +49,11 @@ Lista derivada de `.agents/PLAN.md` e `docs/PRD.md`. Antes de executar mudanças
 - [ ] **T32 — Validação manual estacionária** (antes T22). Com pelo menos dois players e um app de navegação: bloqueio de toque, latência percebida, notificações, padrões hápticos, limites de volume, revogação de permissões, reconexão da aba, tile, tema/barra de status, bloqueio manual e estabilidade de 120 minutos com inspeção de memória. Critério: CA001–CA013 verificados, incluindo a pausa da mídia ao encerrar; não declarar reconhecimento em condução validado sem protocolo controlado. Depende de T31. Andamento: roteiro publicado em `docs/VALIDATION.md`; não executado integralmente porque o aparelho físico está desconectado e a estabilidade de 120 min exige sessão supervisionada.
 - [ ] **T33 — Entrega do APK de debug** (antes T23). Gerar o APK e documentar instalação e limitações conhecidas. Critério: artefato instalável diretamente e sem publicação na Play Store. Depende de T31 e T32. Andamento: APK de debug gerado (`app/build/outputs/apk/debug/app-debug.apk`) e instruções/limitações documentadas em `docs/INSTALL.md`; entrega final depende da validação manual de T32.
 
+## Fase 7 - Documentação
+
+- [ ] **T34**: Escrever README do repositório.
+- [ ] **T35 — Adicionar Licença open source**: Adicionar licença AGPL.
+
 ## Fora de escopo
 
 - Auto-início por Bluetooth

@@ -52,7 +52,7 @@ class GestureCoordinatorTest {
 
         coordinator.onTouch(500f, 500f, TouchAction.DOWN)
         coordinator.onTouch(500f, 520f, TouchAction.MOVE)
-        coordinator.onTouch(500f, 500f, TouchAction.MOVE)
+        coordinator.onTouch(500f, 480f, TouchAction.MOVE)
 
         assertEquals(listOf(1), volume.steps)
         assertEquals(listOf(HapticPattern.VOLUME_TICK), haptics.patterns)
@@ -78,7 +78,7 @@ class GestureCoordinatorTest {
 
         coordinator.onTouch(500f, 500f, TouchAction.DOWN)
         coordinator.onTouch(500f, 520f, TouchAction.MOVE)
-        coordinator.onTouch(500f, 500f, TouchAction.MOVE)
+        coordinator.onTouch(500f, 480f, TouchAction.MOVE)
 
         assertEquals(listOf(true), hud.showHolds)
         assertTrue(hud.setHolds.isEmpty())

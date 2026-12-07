@@ -3,10 +3,11 @@ package com.renan.soundcontrol.overlay
 import android.content.Context
 import android.os.SystemClock
 import android.util.Log
+import android.view.View
 import android.view.WindowManager
 import com.renan.soundcontrol.feedback.HapticController
-import com.renan.soundcontrol.gesture.GestureCoordinator
 import com.renan.soundcontrol.gesture.GestureConfig
+import com.renan.soundcontrol.gesture.GestureCoordinator
 import com.renan.soundcontrol.media.MediaController
 import com.renan.soundcontrol.media.VolumeController
 
@@ -20,9 +21,10 @@ class OverlayWindowController(
     private var expandedView: ExpandedOverlayView? = null
     private var tabView: FloatingTabView? = null
     private var tabParams: WindowManager.LayoutParams? = null
+    private val pendingToRemove = HashSet<View>()
 
     fun showExpanded() {
-        hideTab()
+        hideTabImmediate()
         if (expandedView != null) return
         val view = ExpandedOverlayView(context)
         val coordinator = GestureCoordinator(
@@ -37,23 +39,20 @@ class OverlayWindowController(
         view.onCollapseRequested = { collapse() }
         windowManager.addView(view, ExpandedOverlayView.layoutParams())
         expandedView = view
+        view.animateIn(TRANSITION_DURATION_MS)
         Log.d(TAG, "overlay added")
     }
 
     fun collapse() {
-        val view = expandedView ?: return
-        runCatching { windowManager.removeViewImmediate(view) }
+        val viewToCollapse = expandedView ?: return
         expandedView = null
         showTab()
+        animateOutAndRemove(viewToCollapse)
         Log.d(TAG, "overlay collapsed, screen timeout restored")
     }
 
     fun hide() {
-        hideTab()
-        expandedView?.let { view ->
-            runCatching { windowManager.removeViewImmediate(view) }
-            expandedView = null
-        }
+        hideImmediate()
         Log.d(TAG, "overlay removed")
     }
 
@@ -67,6 +66,7 @@ class OverlayWindowController(
         windowManager.addView(view, params)
         tabView = view
         tabParams = params
+        view.animateIn(TRANSITION_DURATION_MS)
     }
 
     private fun moveTabBy(dy: Int) {
@@ -78,22 +78,63 @@ class OverlayWindowController(
         runCatching { windowManager.updateViewLayout(view, params) }
     }
 
-    private fun hideTab() {
+    private fun reopen() {
+        val tabToClose = tabView
+        tabView = null
+        tabParams = null
+        if (tabToClose != null) {
+            animateOutAndRemove(tabToClose)
+        }
+        val start = SystemClock.elapsedRealtime()
+        showExpanded()
+        Log.d(TAG, "overlay reopened in ${SystemClock.elapsedRealtime() - start} ms")
+    }
+
+    private fun animateOutAndRemove(view: View) {
+        pendingToRemove.add(view)
+        if (view is ExpandedOverlayView) {
+            view.animateOut(TRANSITION_DURATION_MS) {
+                if (pendingToRemove.remove(view)) {
+                    runCatching { windowManager.removeViewImmediate(view) }
+                }
+            }
+        } else if (view is FloatingTabView) {
+            view.animateOut(TRANSITION_DURATION_MS) {
+                if (pendingToRemove.remove(view)) {
+                    runCatching { windowManager.removeViewImmediate(view) }
+                }
+            }
+        }
+    }
+
+    private fun hideTabImmediate() {
         tabView?.let { view ->
+            view.animate().cancel()
+            pendingToRemove.remove(view)
             runCatching { windowManager.removeViewImmediate(view) }
             tabView = null
             tabParams = null
         }
     }
 
-    private fun reopen() {
-        hideTab()
-        val start = SystemClock.elapsedRealtime()
-        showExpanded()
-        Log.d(TAG, "overlay reopened in ${SystemClock.elapsedRealtime() - start} ms")
+    private fun hideImmediate() {
+        expandedView?.let { view ->
+            view.animate().cancel()
+            pendingToRemove.remove(view)
+            runCatching { windowManager.removeViewImmediate(view) }
+            expandedView = null
+        }
+        hideTabImmediate()
+        val pendingList = ArrayList(pendingToRemove)
+        pendingToRemove.clear()
+        for (v in pendingList) {
+            v.animate().cancel()
+            runCatching { windowManager.removeViewImmediate(v) }
+        }
     }
 
     companion object {
         private const val TAG = "SoundControl"
+        private const val TRANSITION_DURATION_MS = 150L
     }
 }

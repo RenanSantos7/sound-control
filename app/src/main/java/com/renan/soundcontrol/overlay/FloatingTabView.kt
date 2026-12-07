@@ -5,6 +5,7 @@ import android.content.res.ColorStateList
 import android.graphics.Color
 import android.graphics.PixelFormat
 import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.LayerDrawable
 import android.view.Gravity
 import android.view.MotionEvent
 import android.view.ViewConfiguration
@@ -25,10 +26,17 @@ class FloatingTabView(context: Context) : FrameLayout(context) {
     private var dragging = false
 
     init {
-        background = GradientDrawable().apply {
-            setColor(Color.argb(0xCC, 0x59, 0x59, 0x59))
-            cornerRadii = floatArrayOf(16f, 16f, 0f, 0f, 0f, 0f, 16f, 16f)
+        val strokeWidth = 4
+        val shape = GradientDrawable().apply {
+            setColor(Color.argb(0x80, 0x0, 0x0, 0x0))
+            setStroke(strokeWidth, 0xFF6750A4.toInt())
+            cornerRadii = floatArrayOf(48f, 48f, 0f, 0f, 0f, 0f, 48f, 48f)
         }
+        background = LayerDrawable(arrayOf(shape)).apply {
+            setLayerInset(0, 0, 0, -strokeWidth, 0)
+        }
+        val paddingLeftPx = (16 * resources.displayMetrics.density).toInt()
+        setPadding(paddingLeftPx, 0, 0, 0)
         contentDescription = context.getString(R.string.action_expand)
         val icon = ImageView(context).apply {
             setImageResource(R.drawable.fa_chevron_left)
@@ -61,6 +69,27 @@ class FloatingTabView(context: Context) : FrameLayout(context) {
                 else -> true
             }
         }
+    }
+
+    fun animateIn(durationMs: Long = 150L) {
+        val slideOffset = width.toFloat().coerceAtLeast(100f)
+        translationX = slideOffset
+        alpha = 0f
+        animate()
+            .translationX(0f)
+            .alpha(1f)
+            .setDuration(durationMs)
+            .start()
+    }
+
+    fun animateOut(durationMs: Long = 150L, onEnd: () -> Unit) {
+        val slideOffset = width.toFloat().coerceAtLeast(100f)
+        animate()
+            .translationX(slideOffset)
+            .alpha(0f)
+            .setDuration(durationMs)
+            .withEndAction(onEnd)
+            .start()
     }
 
     companion object {

@@ -38,8 +38,8 @@ class GestureInterpreterTest {
 
         assertTrue(interpreter.onMove(500f, 515f).isEmpty())
         assertTrue(interpreter.onMove(500f, 520f).isEmpty())
-        assertEquals(listOf(GestureAction.AdjustVolume(1)), interpreter.onMove(500f, 500f))
         assertEquals(listOf(GestureAction.AdjustVolume(1)), interpreter.onMove(500f, 480f))
+        assertEquals(listOf(GestureAction.AdjustVolume(1)), interpreter.onMove(500f, 440f))
         assertTrue(interpreter.onUp().isEmpty())
     }
 

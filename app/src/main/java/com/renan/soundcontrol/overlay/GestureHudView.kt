@@ -1,13 +1,12 @@
 package com.renan.soundcontrol.overlay
 
 import android.content.Context
+import android.content.res.ColorStateList
 import android.graphics.Color
-import android.graphics.drawable.GradientDrawable
 import android.os.Handler
 import android.os.Looper
 import android.view.Gravity
 import android.view.View
-import android.view.ViewGroup
 import android.view.animation.AccelerateDecelerateInterpolator
 import android.view.animation.AlphaAnimation
 import android.view.animation.Animation
@@ -32,7 +31,7 @@ class GestureHudView(context: Context) : ImageView(context), GestureHud {
         )
         addAnimation(
             ScaleAnimation(
-                0.8f, 1f, 0.8f, 1f,
+                1.0f, 1.5f, 1.0f, 1.5f,
                 Animation.RELATIVE_TO_SELF, 0.5f,
                 Animation.RELATIVE_TO_SELF, 0.5f,
             ).apply { duration = ENTER_DURATION_MS },
@@ -57,19 +56,16 @@ class GestureHudView(context: Context) : ImageView(context), GestureHud {
     }
 
     init {
-        scaleType = ScaleType.CENTER_INSIDE
-        background = GradientDrawable().apply {
-            setColor(Color.argb(0xCC, 0x00, 0x00, 0x00))
-            cornerRadius = 24f
-        }
-        setPadding(HUD_PADDING, HUD_PADDING, HUD_PADDING, HUD_PADDING)
+        scaleType = ScaleType.FIT_CENTER
+        imageTintList = ColorStateList.valueOf(Color.WHITE)
+        background = null
         visibility = View.GONE
     }
 
     fun attach(parent: FrameLayout) {
         layoutParams = FrameLayout.LayoutParams(
-            ViewGroup.LayoutParams.WRAP_CONTENT,
-            ViewGroup.LayoutParams.WRAP_CONTENT,
+            BASE_SIZE_PX,
+            BASE_SIZE_PX,
             Gravity.CENTER,
         )
         parent.addView(this, layoutParams)
@@ -118,6 +114,6 @@ class GestureHudView(context: Context) : ImageView(context), GestureHud {
     companion object {
         private const val ENTER_DURATION_MS = 300L
         private const val EXIT_DURATION_MS = 150L
-        private const val HUD_PADDING = 24
+        private const val BASE_SIZE_PX = 400
     }
 }
