@@ -62,8 +62,8 @@ class ControlTileService : TileService() {
     }
 
     private fun appIcon(): Icon {
-        val drawable = ContextCompat.getDrawable(this, R.drawable.ic_launcher)
-            ?: return Icon.createWithResource(this, R.drawable.ic_launcher)
+        val drawable = ContextCompat.getDrawable(this, R.drawable.icon_quick_settings)
+            ?: return Icon.createWithResource(this, R.drawable.icon_quick_settings)
         val size = (48 * resources.displayMetrics.density).toInt()
         val bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bitmap)

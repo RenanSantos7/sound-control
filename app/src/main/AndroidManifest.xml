@@ -35,7 +35,7 @@
         <service
             android:name=".quicksettings.ControlTileService"
             android:exported="true"
-            android:icon="@drawable/ic_launcher"
+            android:icon="@drawable/icon_quick_settings"
             android:label="@string/tile_label_inactive"
             android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
             <intent-filter>
