@@ -14,6 +14,14 @@ App Android nativo em Kotlin voltado para motoristas e uso veicular. Ele disponi
 - **Quick Settings Tile**: Atalho na central de controle do Android para ativar e desativar o serviço rapidamente.
 - **Pausa Automática**: Envio automático do comando `Pause` para a sessão de mídia ativa ao encerrar o serviço.
 
+## Documentação
+
+- [CHANGELOG](CHANGELOG.md) — histórico de versões e mudanças.
+- [ROADMAP](ROADMAP.md) — próximos passos e versões planejadas.
+- [PRD](docs/PRD.md) — requisitos, regras de negócio e critérios de aceite.
+- [Instalação](docs/INSTALL.md) — instalação direta do APK e limitações conhecidas.
+- [Validação](docs/VALIDATION.md) — roteiro de validação manual.
+
 ## Requisitos técnicos
 
 - **Android 14+** (`minSdk` 34, `targetSdk` / `compileSdk` 36).
@@ -26,7 +34,7 @@ App Android nativo em Kotlin voltado para motoristas e uso veicular. Ele disponi
 ## Estrutura do projeto
 
 ```
-app/src/main/java/com/renan/soundcontrol/
+app/src/main/java/com/renansantos7/soundcontrol/
 ├── MainActivity.kt          # Onboarding e controle de permissões
 ├── service/                 # ControlForegroundService e gerenciamento de notificações
 ├── overlay/                 # OverlayWindowController, ExpandedOverlayView, FloatingTabView

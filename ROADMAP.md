@@ -1,0 +1,53 @@
+# Roadmap — Sound Control
+
+Este roadmap reflete as versões de produto definidas no [PRD](docs/PRD.md) (§2.4). O plano técnico está em [.agents/PLAN.md](.agents/PLAN.md) e as tarefas executáveis em [.agents/TASKS.md](.agents/TASKS.md). O histórico de mudanças fica no [CHANGELOG](CHANGELOG.md).
+
+**Legenda:** ✅ concluído · 🚧 em validação · 📋 planejado · 🔬 prospectivo (sujeito a gate técnico)
+
+## v1.0 — Base
+
+**Status:** 🚧 em validação final. Recursos implementados na tag `v1.0.0`; roteiro manual estacionário (T32) e entrega final (T33) pendentes.
+
+- [x] Onboarding com checklist das três permissões e bloqueio do início do serviço.
+- [x] Serviço em primeiro plano com notificação persistente e ação Parar.
+- [x] Sobreposição translúcida com bloqueio de toques e tela ativa apenas expandida.
+- [x] Aba flutuante lateral arrastável e reabertura da sobreposição.
+- [x] Gestos de Play/Pause, faixa e volume com bordas, *deadzone* e trava de eixo.
+- [x] Seleção de sessão de mídia, comandos e pausa automática ao encerrar.
+- [x] Feedback háptico diferenciado e HUD efêmero.
+- [x] Tile da central de controles rápidos.
+- [x] Tema escuro com Material You, ícone do app e recolhimento ao bloquear a tela.
+- [ ] Validação manual estacionária completa (CA001–CA013).
+- [ ] Entrega final do APK com limitações documentadas.
+
+## v1.1 — Abrir app, atalhos e MacroDroid
+
+**Status:** 📋 planejado (Fase 8; T36–T41 do [plano de tarefas](.agents/TASKS.md)).
+
+- [ ] Botão **Abrir app** no canto superior esquerdo da sobreposição, com alvo mínimo de 48 × 48 dp; oculta a sobreposição, mantém serviço e aba e abre o app.
+- [ ] Grade fixa **3 × 2** com 6 atalhos de aplicativos na tela inicial, exibida apenas com as três permissões concedidas e mantendo o botão iniciar/parar.
+- [ ] Seletor interno de apps instalados com persistência local, preenchimento por toque e remoção por toque longo.
+- [ ] Abertura do app de destino pelo atalho, sem expandir a sobreposição nem encerrar o serviço; app desinstalado volta o slot ao estado vazio.
+- [ ] Disparo da inicialização do serviço pelo MacroDroid (ou similar) via broadcast exportado protegido por token secreto, com gate de permissões e idempotência.
+- [ ] Testes unitários e instrumentados das novas regras e validação manual estacionária.
+
+## v1.2 — Chamadas na sobreposição
+
+**Status:** 🔬 prospectivo. Só inicia após o gate técnico T42; não há compromisso de compatibilidade antes da validação.
+
+- [ ] Gate de viabilidade para atender/encerrar chamadas do Telefone e do WhatsApp.
+- [ ] Gestos da sobreposição alternam temporariamente para controle de chamada enquanto houver chamada recebida ou ativa.
+- [ ] Atender e encerrar com um único toque, com feedback háptico e visual próprio.
+- [ ] Viva voz automático ao atender.
+- [ ] Compatibilidade com chamadas do Telefone e do WhatsApp.
+- [ ] Restauração dos gestos de mídia e do estado de áudio ao finalizar.
+- [ ] Testes e validação em ambiente controlado, sem captura ou armazenamento de áudio.
+
+## Fora de escopo
+
+Os itens abaixo estão explicitamente fora do escopo atual, conforme o [PRD](docs/PRD.md) (§10):
+
+- Auto-início por Bluetooth ao conectar ao multimídia do carro.
+- Tela de configurações e personalização de gestos, cores, opacidade ou sensibilidade.
+- Compatibilidade com versões anteriores ao Android 14 (API < 34).
+- Publicação e adequação às políticas da Google Play Store.
