@@ -41,6 +41,24 @@ Construir do zero um aplicativo Android nativo em Kotlin para API 34+ (com `targ
 18. Validar em API 34 (mínimo) e API 36 (alvo) com `gradlew.bat testDebugUnitTest`, `gradlew.bat connectedDebugAndroidTest`, `gradlew.bat assembleDebug` e `gradlew.bat lint` (executar da raiz após criar o wrapper). Executar roteiro manual estacionário em dispositivo físico, com ao menos dois players compatíveis, verificando bloqueio de toque, latência percebida, notificações, feedback háptico, HUD animado, limites, revogação, pausa da mídia ao encerrar (CA009), tile (CA010), tema/barra de status (CA011), bloqueio manual (CA013) e estabilidade de 120 minutos.
 19. Gerar APK de debug para instalação direta e documentar instalação/limitações conhecidas. Não implementar publicação na Play Store.
 
+### Fase 7 — Documentação
+
+20. Escrever README com visão geral, requisitos, comandos e licença, e adicionar licença AGPL v3.0 (T34/T35).
+
+### Fase 8 — v1.1: botão Abrir app, grade de atalhos e MacroDroid
+
+21. Adicionar na sobreposição expandida um botão **Abrir app** no canto superior esquerdo, com alvo mínimo 48 × 48 dp, fora da zona de gestos da RN002. O toque oculta a sobreposição, mantém o serviço ativo com a aba flutuante e abre a `MainActivity` (RF019/CA014, T36).
+22. Substituir, na tela inicial, o checklist por uma grade fixa **3 × 2** de atalhos somente após todas as permissões concedidas, mantendo o botão iniciar/parar visível e o checklist para os casos de permissão pendente (RF020/CA015, T37).
+23. Implementar seletor interno de aplicativos instalados e persistência local dos 6 slots, com preenchimento pelo seletor, remoção por **toque longo** e abertura do app de destino sem expandir a sobreposição nem encerrar o serviço; limpar automaticamente o slot quando o app não estiver mais instalado (RF021, RN007, RNF006, CA015, T38/T39).
+24. Expor um `BroadcastReceiver` exportado protegido por token secreto para o MacroDroid ou automatização similar iniciar o serviço, aplicando o gate de permissões e a idempotência; documentar a configuração da macro e validar em API 34 e 36 (RF022, RN006, RNF007, CA016, T40).
+25. Cobrir as novas regras com testes unitários/instrumentados e executar o roteiro manual estacionário da v1.1, incluindo o botão da sobreposição, a grade e o broadcast com token válido/inválido (CA014–CA016, T41).
+
+### Fase 9 — v1.2: chamadas na sobreposição (prospectiva)
+
+26. Gate técnico: validar `TelecomManager`/`ANSWER_PHONE_CALLS` e eventuais restrições de papel de discador para o Telefone, e verificar se as ações da notificação do WhatsApp permitem atender/encerrar via `NotificationListenerService`. Não avançar sem registrar o resultado (T42).
+27. Com chamada ativa, fazer os gestos da sobreposição alternarem temporariamente para controle de chamada, com **um toque** para atender/encerrar, feedback háptico e visual próprio e viva voz automático ao atender; ao finalizar, restaurar os gestos de mídia e o estado anterior de áudio, desde que o gate anterior seja favorável (RF023/RF023.1/RF024/RF025, RN008, T43).
+28. Validar chamadas reais do Telefone e do WhatsApp em ambiente controlado, confirmando ausência de captura/armazenamento de áudio e atualizando o PRD com as limitações encontradas (RN008, RNF008, CA017, T44).
+
 ## Arquivos previstos
 
 - `settings.gradle.kts`, `build.gradle.kts`, `gradle/libs.versions.toml`, `gradle/wrapper/` — configuração inicial e versões reproduzíveis.
@@ -52,6 +70,9 @@ Construir do zero um aplicativo Android nativo em Kotlin para API 34+ (com `targ
 - `app/src/main/java/<namespace>/media/MediaSessionController.kt`, `MediaNotificationListener.kt`, `VolumeController.kt` — seleção/comandos de mídia e volume.
 - `app/src/main/java/<namespace>/feedback/HapticController.kt`, `GestureHud.kt` — resposta tátil e HUD efêmero.
 - `app/src/main/java/<namespace>/quicksettings/ControlTileService.kt` — tile da central de controles.
+- `app/src/main/java/<namespace>/shortcut/` — grade 3 × 2, seletor de apps instalados e repositório local de atalhos (v1.1).
+- `app/src/main/java/<namespace>/macro/MacroDroidStartReceiver.kt` — broadcast exportado com validação de token (v1.1).
+- `app/src/main/java/<namespace>/call/` — fonte de estado de chamada e controle na sobreposição (v1.2, prospectivo).
 - `app/src/main/res/drawable/` — ícone de launcher e `VectorDrawable`s convertidos dos SVGs Free do Font Awesome.
 - `app/src/test/` e `app/src/androidTest/` — testes unitários e de integração.
 
@@ -69,7 +90,7 @@ Construir do zero um aplicativo Android nativo em Kotlin para API 34+ (com `targ
 ## Decisões e limites
 
 - Recomendação: onboarding em Jetpack Compose e overlays como Views tradicionais via `WindowManager`, que se encaixam melhor na gestão de janelas e eventos de toque. Confirmar no protótipo antes de fixar a escolha.
-- O PRD está em rascunho e sua aprovação está pendente. Definir namespace e escolher borda inicial da aba antes do scaffold; manter borda e sensibilidades como constantes isoladas para calibração posterior.
+- O PRD está aprovado (v1.5, 2026-12-08). Namespace e borda inicial da aba já estão definidos; manter borda e sensibilidades como constantes isoladas para calibração posterior.
 - Incluído: app pessoal por APK, Android 14+ (API 34+), três permissões requeridas no PRD, controle de players compatíveis, ciclo completo de overlay, tile da central de controles e tema escuro com Material You.
 - Excluído: auto-início por Bluetooth, UI de personalização, suporte abaixo da API 34 e publicação na Play Store.
 - Ícones: Font Awesome Free (catálogo 7.3.1), SVGs oficiais convertidos em `VectorDrawable`; `circle-xmark` em `classic/regular` (outline), demais em `classic/solid`. Instalação do CLI `fa` autorizada; a busca de SVG via API exige `fa login` feito pelo usuário em terminal separado.
@@ -77,3 +98,5 @@ Construir do zero um aplicativo Android nativo em Kotlin para API 34+ (com `targ
 - Risco principal: requisitos de tipo de serviço em primeiro plano e overlay no Android 14/16 precisam de validação técnica e documental antes de depender deles; não assumir que qualquer tipo de FGS é permitido.
 - Limite do RF014: o comando de pausa é confiável nos encerramentos controlados (botão, notificação e revogação detectada); um kill forçado do processo pelo sistema pode não permitir enviá-lo.
 - Segurança de uso: os critérios de uso veicular são objetivos do produto, mas o plano limita os testes a ambiente estacionário/simulação até existir protocolo controlado adequado.
+- v1.1 fixado com o usuário: o botão Abrir app fica no canto superior esquerdo e oculta a sobreposição mantendo serviço e aba; a grade 3 × 2 substitui apenas o checklist, preservando o botão iniciar/parar; tocar em um atalho somente abre o app de destino, sem expandir a sobreposição nem encerrar o serviço; a configuração usa seletor interno de apps instalados com persistência local e remoção por toque longo; o MacroDroid ou automatização similar dispara por broadcast exportado com token secreto.
+- v1.2 é prospectivo: RF023/RF023.1/RF024/RF025 e T42–T44 só avançam após o gate técnico de chamadas, com troca temporária dos gestos da sobreposição para controle de chamada. Limitações de atendimento programático ou de ações do WhatsApp devem ser registradas no PRD sem declarar compatibilidade não validada.

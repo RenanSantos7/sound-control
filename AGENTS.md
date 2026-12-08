@@ -31,6 +31,8 @@ App Android nativo em **Kotlin** para uso pessoal (instalação direta via APK, 
 6. **Feedback**: padrões hápticos distintos por evento (RN004); comando e háptica em até 100 ms (RNF002). O HUD central usa ícones com `contentDescription`, entra com fade + zoom de 300 ms e sai com fade de 150 ms, ambos `ease-in-out`; desaparece em 1.000 ms nos gestos gerais e, no volume, aparece no primeiro degrau, permanece durante o arraste e some 300 ms após `ACTION_UP` (RF017).
 7. **Tema e ícones**: tema escuro fixo com Material You (cores dinâmicas em modo escuro) inclusive no onboarding, ícone de launcher `#6750A4` com triângulo de play branco e conteúdo branco na barra de status com o app em primeiro plano; sobre outros apps o contraste é do sistema (RF016). Use Font Awesome Free (SVGs convertidos em `VectorDrawable`): `chevron-down` na alça, `chevron-left` na aba, `play`/`pause`/`forward-step`/`backward-step`/`volume-high` em `classic/solid`, `circle-xmark` em `classic/regular` (outline).
 8. **Tile e bloqueio**: tile da central com toggle iniciar/parar, ícone do app (`#6750A4` com triângulo de play branco), rótulos "Ativar Sound Control"/"Desativar Sound Control", state holder do estado ativo e `Toast` quando faltam permissões; sem efeito com a tela bloqueada (RF015). Bloqueio manual com a sobreposição expandida recolhe para a aba, que não aparece na tela de bloqueio e retorna ao desbloquear; `FLAG_KEEP_SCREEN_ON` continua apenas no estado expandido (RF018).
+9. **v1.1 — Abrir app, atalhos e MacroDroid**: a sobreposição expandida tem um botão no canto superior esquerdo (mínimo 48 × 48 dp) que oculta a sobreposição, mantém serviço e aba e abre o app (RF019). Após todas as permissões, o checklist dá lugar a uma grade fixa de 3 × 2 atalhos, mantendo o botão iniciar/parar; cada atalho é escolhido em seletor interno de apps instalados, persistido localmente, removido por toque longo e apenas abre o app de destino sem expandir a sobreposição nem encerrar o serviço (RF020/RF021/RN007). O MacroDroid ou automatização similar inicia o serviço por broadcast exportado protegido por token secreto, com o mesmo gate de permissões e idempotência (RF022/RN006/RNF007).
+10. **v1.2 — Chamadas (prospectivo)**: com chamada recebida ou ativa, os gestos da sobreposição mudam temporariamente para controle de chamada, com um único toque para atender/encerrar, feedback háptico e visual próprio, viva voz automático ao atender e restauração dos gestos de mídia e do áudio ao finalizar; compatibilidade desejada com Telefone e WhatsApp (RF023/RF023.1/RF024/RF025). Só implementar após o gate técnico **T42**; usar apenas estado/ações de chamada, sem captura nem armazenamento de áudio (RN008/RNF008). Não declarar compatibilidade não validada.
 
 ## Estrutura prevista
 
@@ -42,7 +44,10 @@ app/src/main/java/<namespace>/
 ├── gesture/                 # GestureInterpreter.kt — regras puras de interpretação e trava de eixo
 ├── media/                   # MediaSessionController.kt, MediaNotificationListener.kt, VolumeController.kt
 ├── feedback/                # HapticController.kt, GestureHud.kt
-└── quicksettings/           # ControlTileService.kt — tile da central de controles
+├── quicksettings/           # ControlTileService.kt — tile da central de controles (RF015)
+├── shortcut/                # ShortcutRepository.kt, AppPicker.kt — grade 3 × 2 de atalhos (v1.1)
+├── macro/                   # MacroDroidStartReceiver.kt — broadcast com token (v1.1)
+└── call/                    # CallStateSource.kt, CallOverlayController.kt — v1.2, prospectivo
 app/src/main/res/drawable/   # ícone de launcher e VectorDrawables do Font Awesome
 app/src/test/                # testes unitários
 app/src/androidTest/         # testes instrumentados

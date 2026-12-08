@@ -2,8 +2,8 @@
 
 - **Autores**: Renan Albuquerque Santos
 - **Solicitante**: Renan Albuquerque Santos (Usuário Final / Stakeholder)
-- **Aprovação**: Renan Albuquerque Santos — Pendente
-- **Status**: draft
+- **Aprovação**: Renan Albuquerque Santos — Aprovado em 2026-12-08
+- **Status**: aprovado
 
 ### Versionamento
 
@@ -13,6 +13,8 @@
 | 1.1    | 2026-12-05 | Redução da versão mínima para API 34        |
 | 1.2    | 2026-12-05 | Pausa da mídia ao encerrar o serviço        |
 | 1.3    | 2026-12-06 | Tile, tema escuro e ajustes visuais         |
+| 1.4    | 2026-12-08 | Roadmap de produto v1.1 e v1.2              |
+| 1.5    | 2026-12-08 | Aprovação do documento                     |
 
 
 ## 1. Resumo Executivo
@@ -51,11 +53,23 @@ O produto consiste em um aplicativo Android nativo (Kotlin), voltado para uso pe
 - **Proteção contra toques acidentais**: impede que toques feitos para controlar o som acionem rotas, anúncios ou menus no aplicativo de navegação exibido atrás.
 - **Visibilidade preservada do GPS**: a transparência escura mantém rotas e instruções legíveis, reduz o ofuscamento e preserva o controle imediato ao recolher para a aba lateral.
 
+### 2.4 Roadmap de versões do produto
+
+O escopo descrito nas seções seguintes corresponde ao produto v1.0, em validação final. As versões posteriores ampliam o produto sem alterar as regras de gesto, mídia e sobreposição já definidas:
+
+| Versão do produto | Escopo | Status |
+|:-----------------:| ------ | ------ |
+| v1.0 | Onboarding, sobreposição, gestos, mídia, feedback, tile e tema escuro. | Em validação final |
+| v1.1 | Botão **Abrir app** na sobreposição, grade **3 × 2** de atalhos de apps e disparo da inicialização pelo MacroDroid. | Planejado |
+| v1.2 | Atendimento de chamadas pela sobreposição, com um toque para atender/encerrar, viva voz automático e compatibilidade com Telefone e WhatsApp. | Prospectivo, sujeito a gate técnico |
+
+A numeração de versões do produto é independente da numeração de versões deste documento, registrada em §0.
+
 ## 3. Papéis de Usuário
 
 | Papel de Usuário | Permissões e Responsabilidades |
 | ---------------- | ------------------------------ |
-| **Motorista**    | Conceder as permissões de sistema solicitadas (sobreposição sobre outros apps, acesso a notificações e envio de notificações); iniciar e encerrar o serviço pelo app ou pelo tile da central de controles; operar gestos na sobreposição expandida; recolher a sobreposição pela alça lateral ou ao bloquear manualmente a tela, reposicionar verticalmente a aba flutuante e reexpandir a sobreposição. |
+| **Motorista**    | Conceder as permissões de sistema solicitadas (sobreposição sobre outros apps, acesso a notificações e envio de notificações); iniciar e encerrar o serviço pelo app ou pelo tile da central de controles; operar gestos na sobreposição expandida; recolher a sobreposição pela alça lateral ou ao bloquear manualmente a tela, reposicionar verticalmente a aba flutuante e reexpandir a sobreposição; a partir da v1.1, configurar os atalhos da grade, abrir o app pelo botão da sobreposição e, opcionalmente, disparar o serviço por automação externa (MacroDroid). |
 
 ## 4. Fluxos de Usuário
 
@@ -79,6 +93,7 @@ flowchart TD
 flowchart LR
     A["Sobreposicao expandida ativa"] --> B{"Interacao do motorista"}
     B -- "Toque na alca de recolher" --> C["Ocultar sobreposicao e liberar tempo normal de tela"]
+    B -- "Toque no botao Abrir app (v1.1)" --> C2["Ocultar sobreposicao, manter aba e abrir o app"]
     C --> D["Exibir aba flutuante na borda lateral"]
     D -- "Arrastar verticalmente na borda" --> D
     D -- "Toque simples na aba" --> A
@@ -120,13 +135,51 @@ flowchart TD
     J --> K["Aba oculta na tela de bloqueio e restaurada ao desbloquear"]
 ```
 
+### 4.5 Fluxo da tela inicial com atalhos (v1.1)
+
+```mermaid
+flowchart TD
+    A["Abrir aplicativo"] --> B{"Todas as permissoes concedidas?"}
+    B -- "Nao" --> C["Exibir checklist e manter Iniciar desabilitado"]
+    B -- "Sim" --> D["Exibir grade 3x2 de atalhos e botao Iniciar/Parar"]
+    D -- "Toque em um slot vazio" --> E["Abrir seletor de apps instalados"]
+    E -- "App escolhido" --> F["Salvar atalho no slot e voltar a grade"]
+    D -- "Toque em atalho preenchido" --> G["Abrir app de destino sem expandir a sobreposicao; servico permanece ativo"]
+    D -- "Toque em limpar atalho" --> H["Remover atalho do slot e voltar a grade"]
+    D -- "Toque em Iniciar/Parar" --> I["Alternar servico conforme RF003/RF013"]
+```
+
+### 4.6 Fluxo de disparo pelo MacroDroid (v1.1)
+
+```mermaid
+flowchart TD
+    A["Macro no MacroDroid"] --> B["Broadcast com token secreto"]
+    B --> C{"Token valido?"}
+    C -- "Nao" --> D["Ignorar solicitacao"]
+    C -- "Sim" --> E{"Permissoes concedidas?"}
+    E -- "Nao" --> F["Nao iniciar servico"]
+    E -- "Sim" --> G{"Servico ja ativo?"}
+    G -- "Sim" --> H["Manter estado atual, sem duplicar janelas"]
+    G -- "Nao" --> I["Iniciar servico e sobreposicao expandida"]
+```
+
+### 4.7 Fluxo de chamada pela sobreposição (v1.2, prospectivo)
+
+```mermaid
+flowchart LR
+    A["Chamada detectada: Telefone ou WhatsApp"] --> B["Gestos da sobreposicao passam a controlar chamada"]
+    B -- "Toque unico com chamada tocando" --> C["Atender, ativar viva voz e emitir feedback proprio"]
+    B -- "Toque unico em chamada ativa" --> D["Encerrar chamada e emitir feedback proprio"]
+    C --> E["Ao finalizar, restaurar gestos de midia e estado anterior de audio"]
+    D --> E
+```
 
 ## 5. Requisitos Funcionais
 
 - **RF001** (*Motorista*): O aplicativo deve exibir uma tela inicial com checklist verificando o estado das três permissões obrigatórias no Android 14+: exibição sobre outros apps, acesso a notificações e postagem de notificações, fornecendo um botão dedicado para abrir a tela de configuração correspondente de cada permissão pendente.
 - **RF002** (*Motorista*): O aplicativo deve impedir o início do serviço de sobreposição enquanto qualquer uma das permissões obrigatórias de **RF001** não estiver concedida, indicando visualmente quais itens faltam.
 - **RF003** (*Motorista*): Ao acionar o início do serviço, o aplicativo deve iniciar um serviço em primeiro plano com notificação persistente contendo ação direta para encerrar o serviço e deve exibir imediatamente a **sobreposição expandida em tela cheia** (sem iniciar recolhido).
-- **RF004** (*Motorista*): Enquanto a sobreposição expandida estiver ativa, o aplicativo deve manter a tela do dispositivo permanentemente ligada e bloquear o repasse de qualquer evento de toque fora da alça de recolhimento para o aplicativo visível abaixo.
+- **RF004** (*Motorista*): Enquanto a sobreposição expandida estiver ativa, o aplicativo deve manter a tela do dispositivo permanentemente ligada e bloquear o repasse de qualquer evento de toque fora da alça de recolhimento e do botão **Abrir app** (**RF019**) para o aplicativo visível abaixo.
 - **RF005** (*Motorista*): A sobreposição expandida deve apresentar fundo escuro semitransparente na cor `hsla(0, 0%, 35%, 70%)` (`#B3595959` em ARGB), permitindo a visualização do aplicativo subjacente.
 - **RF006** (*Motorista*): A sobreposição expandida deve exibir uma alça/botão discreto ancorado em uma borda lateral com área de toque mínima de **48 dp × 48 dp**; ao receber um toque simples, deve ocultar a sobreposição em tela cheia, liberar o tempo normal de desligamento de tela do sistema e exibir apenas a **aba flutuante lateral**.
 - **RF007** (*Motorista*): A aba flutuante lateral deve possuir área de toque mínima de **48 dp × 72 dp**, permitir reposicionamento vertical contínuo ao ser arrastada ao longo da borda para evitar cobrir elementos do aplicativo de fundo e reabrir a sobreposição expandida ao receber um toque simples.
@@ -152,10 +205,24 @@ flowchart TD
   - **RF017.5**: Para volume, o HUD aparece no **primeiro degrau efetivo**, permanece visível enquanto o dedo estiver no eixo vertical e desaparece **300 ms** após `ACTION_UP`.
 - **RF018** (*Motorista*): Ao bloquear manualmente a tela com a sobreposição expandida, o aplicativo deve **recolher a sobreposição para a aba flutuante**, sem encerrar o serviço. A aba não deve ser exibida na tela de bloqueio e deve reaparecer na mesma posição ao desbloquear. `FLAG_KEEP_SCREEN_ON` continua aplicado somente no estado expandido (**RF004**, **RF006**).
 
+### Requisitos da v1.1
+
+- **RF019** (*Motorista*, **v1.1**): A sobreposição expandida deve exibir um botão **Abrir app** no **canto superior esquerdo**, com área de toque mínima de **48 dp × 48 dp**, distinto da alça de recolhimento e tratado como exceção explícita à zona de rejeição de borda da RN002. Um toque nesse botão deve **ocultar a sobreposição expandida, manter o serviço ativo com a aba flutuante disponível e abrir a `MainActivity`**, sem encaminhar o toque ao aplicativo subjacente.
+- **RF020** (*Motorista*, **v1.1**): Com as três permissões obrigatórias concedidas, a tela inicial deve substituir o checklist por uma **grade fixa de 3 colunas × 2 linhas (6 slots)** de atalhos de aplicativos, mantendo visível o botão de **iniciar/parar o serviço**. O checklist continua sendo exibido enquanto houver permissão pendente (**RF001**, **RF002**).
+- **RF021** (*Motorista*, **v1.1**): Cada slot da grade deve permitir escolher um aplicativo instalado por meio de um **seletor interno ao app** e persistir a escolha localmente entre reinícios. Um toque em um slot preenchido deve **abrir o aplicativo de destino sem expandir a sobreposição nem encerrar o serviço**; um slot vazio deve abrir o seletor, e um slot preenchido deve oferecer a ação de limpar o atalho após toque longo. Se o aplicativo de um atalho não estiver mais instalado, o slot deve **voltar ao estado vazio**, pronto para receber um novo atalho.
+- **RF022** (*Motorista*, **v1.1**): O aplicativo deve aceitar a inicialização do serviço por um **broadcast exportado** disparado pelo MacroDroid ou similar, contendo um **token secreto** validado antes de qualquer ação. O disparo deve aplicar o mesmo gate de permissões de **RF002**, ser idempotente quando o serviço já estiver ativo e não exigir a abertura da interface do app.
+
+### Requisitos da v1.2 (prospectivos, sujeitos ao gate técnico T42)
+
+- **RF023** (*Motorista*, **v1.2**): Enquanto houver chamada recebida ou em andamento, os gestos na sobreposição devem mudar para controlar chamada, sem exigir interação com o app de telefonia:
+  - **RF023.1**: **um único toque** para **atender** (chamada tocando) ou **encerrar** (chamada ativa), com feedback háptico e visual próprios.
+- **RF024** (*Motorista*, **v1.2**): Toda chamada atendida pelo controle da sobreposição deve ser colocada **automaticamente em viva voz**.
+- **RF025** (*Motorista*, **v1.2**): O comportamento deve ser compatível com chamadas do aplicativo **Telefone** e do **WhatsApp**, observando a regra RN008 e as restrições de plataforma documentadas em §9.
+
 ## 6. Regras de Negócio
 
 - **RN001 — Seleção da sessão de mídia alvo**: Ao executar comandos de reprodução (Play, Pause, Próxima, Anterior), o aplicativo deve consultar as sessões de mídia ativas no sistema e selecionar: (1) a primeira sessão cujo estado atual seja `PLAYING`; caso nenhuma esteja tocando, (2) a sessão mais recente disponível na lista de sessões ativas. Se não houver sessão ativa disponível, nenhuma ação de mídia deve ser disparada e um feedback tátil/visual neutro de indisponibilidade deve ser exibido (sem travar a sobreposição).
-- **RN002 — Rejeição de gestos nas bordas laterais**: Todo evento de toque (`ACTION_DOWN`) cuja coordenada horizontal inicial esteja dentro da zona reservada aos gestos de navegação do sistema (`systemGestureInsets` esquerdo/direito) somada a uma margem de segurança mínima de **28 dp** (aplicando no mínimo **28 dp** de cada borda lateral quando os *insets* retornarem zero) deve ser ignorado pelo detector de gestos da sobreposição, exceto quando o toque ocorrer sobre a alça de recolhimento (**RF006**) ou sobre a aba flutuante (**RF007**).
+- **RN002 — Rejeição de gestos nas bordas laterais**: Todo evento de toque (`ACTION_DOWN`) cuja coordenada horizontal inicial esteja dentro da zona reservada aos gestos de navegação do sistema (`systemGestureInsets` esquerdo/direito) somada a uma margem de segurança mínima de **28 dp** (aplicando no mínimo **28 dp** de cada borda lateral quando os *insets* retornarem zero) deve ser ignorado pelo detector de gestos da sobreposição, exceto quando o toque ocorrer sobre a alça de recolhimento (**RF006**), sobre a aba flutuante (**RF007**) ou sobre o botão **Abrir app** do canto superior esquerdo (**RF019**).
 - **RN003 — Trava de eixo (*Axis Lock*) e zona morta (*Deadzone*)**:
   - Movimentos com deslocamento total inferior a **16 dp** entre toque inicial e liberação devem ser tratados como toque simples (**RF008**).
   - Ao ultrapassar **16 dp** de deslocamento, o aplicativo deve comparar os deslocamentos absolutos vertical (`|Δy|`) e horizontal (`|Δx|`) e travar o gesto exclusivamente no eixo dominante até que o dedo seja retirado da tela, impedindo que oscilações do veículo disparem troca de faixa durante ajuste de volume ou vice-versa.
@@ -167,13 +234,21 @@ flowchart TD
   - **Troca de faixa (Próxima / Anterior)**: 1 pulso firme único no momento em que o limiar horizontal (**RF010**) for cruzado.
 - **RN005 — Sem salto inicial de volume**: O ajuste contínuo de volume deve sempre partir do nível atual de `STREAM_MUSIC` no instante em que o eixo vertical é travado, sendo proibido mapear a posição absoluta Y da tela para um percentual absoluto de volume.
 
+- **RN006 — Token do disparo externo (v1.1)**: O broadcast de **RF022** só é aceito quando o extra de token corresponder ao valor secreto mantido pelo aplicativo; broadcasts sem token ou com token inválido são ignorados silenciosamente, sem logar o valor e sem iniciar o serviço. A permissão de sobreposição, de acesso a notificações e de postagem de notificações continua obrigatória (**RF002**), e o receptor não abre a interface do app.
+- **RN007 — Atalhos da grade (v1.1)**: A grade possui exatamente **6 slots** e cada slot armazena no máximo um aplicativo. Se o aplicativo de um atalho não estiver mais instalado, o slot deve ser **limpo automaticamente**, voltando ao estado vazio e podendo receber um novo app; a verificação deve ocorrer quando a grade é exibida. A ação de abrir um atalho não expande a sobreposição nem encerra o serviço; a remoção do atalho é feita por **toque longo** no slot (**RF021**).
+- **RN008 — Detecção de chamadas (v1.2, prospectivo)**: A origem da chamada deve ser o estado de telefonia do sistema para chamadas do **Telefone** e, se tecnicamente viável, as ações da notificação de chamada do **WhatsApp** via `NotificationListenerService`. O aplicativo não deve capturar, gravar, armazenar nem transmitir áudio ou conteúdo da conversa, utilizando apenas estado de chamada e ações de atendimento/encerramento. Enquanto a chamada estiver ativa, o modo de gestos da sobreposição é temporariamente trocado para controle de chamada (**RF023**) e restaurado para mídia ao finalizar. A validação prévia de viabilidade (**T42**) condiciona a implementação de **RF023** e **RF024**.
+
 ## 7. Requisitos Não-Funcionais
 
 - **RNF001 — Plataforma e compatibilidade**: Desenvolvido em linguagem **Kotlin** nativa para **Android 14+ (API 34 ou superior)**, com `targetSdk` 36, compatível com qualquer aplicativo reprodutor de mídia que exponha sessão padrão de mídia do Android.
 - **RNF002 — Latência de interação**: O intervalo entre o reconhecimento do gesto (toque simples, cruzamento do limiar horizontal ou mudança de degrau vertical) e o disparo conjunto do comando de mídia/volume e do retorno háptico deve ser **≤ 100 ms**.
 - **RNF003 — Estabilidade em longa duração**: O serviço em primeiro plano deve operar continuamente por no mínimo **120 minutos** sem vazamento perceptível de memória e sem interrupção durante a alternância entre estado expandido e aba flutuante.
-- **RNF004 — Consumo visual mínimo sobre o app de fundo**: Quando nenhum gesto estiver em andamento (após o desaparecimento do HUD efêmero de **RF011**), a sobreposição expandida deve exibir apenas o fundo `#B3595959` e a alça discreta de recolhimento, sem texto contínuo ou cards permanentes no centro da tela.
+- **RNF004 — Consumo visual mínimo sobre o app de fundo**: Quando nenhum gesto estiver em andamento (após o desaparecimento do HUD efêmero de **RF011**), a sobreposição expandida deve exibir apenas o fundo `#B3595959`, a alça discreta de recolhimento e o botão discreto **Abrir app** no canto superior esquerdo (**RF019**), sem texto contínuo ou cards permanentes no centro da tela.
 - **RNF005 — Segurança contra travamento de tela**: Caso o serviço seja encerrado inesperadamente ou as permissões necessárias sejam revogadas enquanto em execução, as views de sobreposição/aba devem ser removidas e o estado padrão de tempo limite de tela do sistema deve ser restaurado sem exigir reinicialização do aparelho.
+
+- **RNF006 — Persistência dos atalhos (v1.1)**: A configuração dos até 6 atalhos deve ser armazenada apenas no dispositivo, sem envio a serviços externos e sem depender de uma conta do usuário. A leitura e a gravação não devem bloquear a thread principal.
+- **RNF007 — Superfície externa de controle (v1.1)**: O receptor de **RF022** deve ser o único componente exportado para automação externa, protegido pelo token da **RN006**; nenhum dado de mídia, toque ou configuração do app pode ser exposto por esse caminho.
+- **RNF008 — Privacidade em chamadas (v1.2, prospectivo)**: O controle de chamadas deve operar exclusivamente sobre estado e ações de chamada, sem acesso a microfone, captura de áudio, transcrição ou histórico de conversas (**RN008**).
 
 ## 8. Critérios de Aceite
 
@@ -196,6 +271,11 @@ flowchart TD
 
 - **CA013** (vinculado a **RF018**, **RF006**): Bloquear manualmente a tela com a sobreposição expandida recolhe para a aba sem encerrar o serviço; a aba não aparece na tela de bloqueio e volta na mesma posição ao desbloquear.
 
+- **CA014** (vinculado a **RF019**, **RN002**): Com a sobreposição expandida, o botão no canto superior esquerdo mede ao menos 48 dp × 48 dp, abre a tela inicial e oculta a sobreposição mantendo o serviço ativo e a aba flutuante disponível; o toque não repassa eventos ao app de baixo e não dispara gesto de mídia.
+- **CA015** (vinculado a **RF020**, **RF021**, **RN007**, **RNF006**): Com as três permissões concedidas, o checklist é substituído por uma grade 3 × 2 com o botão iniciar/parar visível; os 6 slots podem ser preenchidos pelo seletor de apps instalados e limpos por toque longo, persistem após reiniciar o app e, ao tocar em um atalho, o app de destino abre sem expandir a sobreposição nem encerrar o serviço; um app desinstalado faz o slot voltar ao estado vazio, pronto para reatribuição, sem travar o app.
+- **CA016** (vinculado a **RF022**, **RN006**, **RNF007**): Um broadcast do MacroDroid com o token correto inicia o serviço e a sobreposição sem abrir o app; com token inválido nada acontece; sem permissões o serviço não inicia; com o serviço já ativo não há duplicação de janelas ou notificação.
+- **CA017** (vinculado a **RF023**, **RF023.1**, **RF024**, **RF025**, **RN008**, **RNF008**, apenas após o gate de **T42**): Com chamadas do Telefone e do WhatsApp, os gestos da sobreposição passam a controlar a chamada; um único toque atende (chamada tocando) ou encerra (chamada ativa) com feedback háptico e visual próprio, e o atendimento ativa viva voz automaticamente. Ao finalizar, os gestos de mídia e o estado anterior de áudio são restaurados, sem captura ou armazenamento de áudio.
+
 ## 9. Análise de Riscos
 
 | Risco | Probabilidade | Impacto | Mitigação |
@@ -206,12 +286,18 @@ flowchart TD
 | Players específicos ignorarem comandos de sessão quando suspensos há muito tempo em segundo plano | Média | Baixo | Priorizar sessão `PLAYING` e recorrer à sessão mais recente via controle de transporte padrão (**RN001**), validando nos principais apps de mídia instalados no dispositivo pessoal. |
 | Opacidade de 70% (`#B3595959`) prejudicar leitura do GPS sob luz solar intensa direta | Média | Médio | Validar visibilidade sob sol forte nos primeiros testes reais no veículo antes de congelar o valor final no build de uso pessoal. |
 | Início de FGS a partir do tile da central de controles ser bloqueado por restrições de segundo plano | Média | Médio | Tratar o clique do tile como ação explícita do usuário, validar em API 34 e 36 e manter o fallback de abrir o app quando faltarem permissões. |
+| Início do FGS por broadcast do MacroDroid ser bloqueado pelas restrições de segundo plano do Android 12+ | Alta | Médio | Documentar a macro com o token correto, validar em API 34 e 36 e, se necessário, exigir a permissão de depuração/ADB do MacroDroid ou abrir brevemente o app na macro antes de disparar o broadcast (**RF022**). |
+| Exposição indevida do controle do serviço pelo componente exportado | Baixa | Alto | Restringir o receptor ao token secreto da **RN006**, não registrar logs com o token, não expor dados e revisar o manifesto com `lint` (**RNF007**). |
+| Atendimento programático de chamadas ser bloqueado por permissões ou papéis do sistema | Alta | Alto | Validar `ANSWER_PHONE_CALLS` e eventuais restrições de *default dialer* no gate **T42** antes de implementar **RF023**; manter v1.1 independente dessa funcionalidade. |
+| Ações de notificação do WhatsApp para chamadas mudarem ou não existirem | Alta | Alto | Tratar a integração como experimental no gate **T42**, sem prometer compatibilidade em v1.1, e limitar-se a detecção/ações expostas pelo sistema (**RN008**). |
+| Ativação automática de viva voz não refletir o estado real do dispositivo | Média | Médio | Validar o estado de áudio após atender em aparelho físico e restaurar o estado anterior ao finalizar, conforme fluxo de §4.7. |
 
 ## 10. Não-Objetivos
 
 Ficam explicitamente **fora do escopo** deste produto/versão:
 
 - **Auto-início por Bluetooth** (detecção automática de conexão com o som/multimídia do carro para iniciar ou parar o serviço).
+- **Atendimento de chamadas pela sobreposição em v1.0/v1.1**: tratado como v1.2 prospectivo (§2.4) e condicionado ao gate técnico **T42**; não é entregável antes da validação de viabilidade.
 - **Tela de configurações e personalização** (sliders de opacidade, escolha de cores, remapeamento de gestos ou ajuste de sensibilidade via interface pelo usuário).
 - **Publicação e adequação às políticas da Google Play Store** (app destinado exclusivamente a uso pessoal com instalação direta).
 - **Suporte a versões anteriores ao Android 14** (compatibilidade retroativa com API < 34 não será mantida).
@@ -227,3 +313,6 @@ Ficam explicitamente **fora do escopo** deste produto/versão:
 - **Posicionamento padrão da alça/aba flutuante**: definir após o primeiro teste em suporte veicular se a borda direita ou esquerda é mais ergonômica como posição inicial padrão.
 - **Calibração fina em campo**: confirmar em uso real no carro se **20 dp** por degrau de volume, **16 dp** de *deadzone* e **64 dp** de limiar horizontal oferecem o melhor equilíbrio entre conforto e prevenção de toques acidentais por trepidação.
 - **Legibilidade diurna de `#B3595959`**: validar em condução sob sol direto se `hsla(0, 0%, 35%, 70%)` mantém contraste suficiente do mapa ao fundo ou se o valor fixo no código precisará de pequeno ajuste de alfa.
+- **Disparo do MacroDroid em segundo plano (v1.1)**: confirmar em API 34 e 36 se o broadcast com token consegue iniciar o FGS sem restrição, ou se a macro precisa abrir o app ou usar a permissão de depuração do MacroDroid (**RF022**).
+- **Atendimento de chamadas do WhatsApp (v1.2)**: confirmar no gate **T42** se as ações da notificação de chamada permitem atender e encerrar de forma estável, e o que fazer caso não permitam (**RN008**).
+- **Estado do áudio após a chamada (v1.2)**: definir se o viva voz deve retornar ao estado anterior ao atendimento e como detectar o fim da chamada no Telefone e no WhatsApp.

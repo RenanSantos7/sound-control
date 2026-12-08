@@ -1,6 +1,6 @@
 # Tarefas — Sound Control Android
 
-Lista derivada de `.agents/PLAN.md` e `docs/PRD.md`. Antes de executar mudanças, marque a tarefa correspondente, mantenha os critérios verificáveis atualizados e faça commits atômicos conforme `AGENTS.md`. O PRD está em rascunho com aprovação pendente: confirme decisões de produto antes de fixar comportamentos. Convenção de status: `- [ ]` pendente, `- [x]` concluída; registre no commit o ID da tarefa.
+Lista derivada de `.agents/PLAN.md` e `docs/PRD.md`. Antes de executar mudanças, marque a tarefa correspondente, mantenha os critérios verificáveis atualizados e faça commits atômicos conforme `AGENTS.md`. O PRD está aprovado (v1.5, 2026-12-08): decisões de produto que alterem o escopo devem ser refletidas no PRD antes de fixar comportamentos. Convenção de status: `- [ ]` pendente, `- [x]` concluída; registre no commit o ID da tarefa.
 
 ## Fase 1 — Fundação e viabilidade técnica
 
@@ -49,10 +49,25 @@ Lista derivada de `.agents/PLAN.md` e `docs/PRD.md`. Antes de executar mudanças
 - [ ] **T32 — Validação manual estacionária** (antes T22). Com pelo menos dois players e um app de navegação: bloqueio de toque, latência percebida, notificações, padrões hápticos, limites de volume, revogação de permissões, reconexão da aba, tile, tema/barra de status, bloqueio manual e estabilidade de 120 minutos com inspeção de memória. Critério: CA001–CA013 verificados, incluindo a pausa da mídia ao encerrar; não declarar reconhecimento em condução validado sem protocolo controlado. Depende de T31. Andamento: roteiro publicado em `docs/VALIDATION.md`; não executado integralmente porque o aparelho físico está desconectado e a estabilidade de 120 min exige sessão supervisionada.
 - [ ] **T33 — Entrega do APK de debug** (antes T23). Gerar o APK e documentar instalação e limitações conhecidas. Critério: artefato instalável diretamente e sem publicação na Play Store. Depende de T31 e T32. Andamento: APK de debug gerado (`app/build/outputs/apk/debug/app-debug.apk`) e instruções/limitações documentadas em `docs/INSTALL.md`; entrega final depende da validação manual de T32.
 
-## Fase 7 - Documentação
+## Fase 7 — Documentação
 
 - [x] **T34 — Escrever README do repositório**. Documentar visão geral, funcionalidades, requisitos, comandos de compilação/teste e licença. Resultado: `README.md` criado na raiz.
 - [x] **T35 — Adicionar Licença open source**. Adicionar licença AGPL v3.0. Resultado: `LICENSE` (AGPL-3.0) adicionado na raiz.
+
+## Fase 8 — v1.1: botão Abrir app, grade de atalhos e MacroDroid
+
+- [ ] **T36 — Botão Abrir app na sobreposição**. Adicionar botão no canto superior esquerdo da sobreposição expandida, com alvo mínimo de 48 × 48 dp e fora da zona da RN002; o toque oculta a sobreposição, mantém o serviço ativo com a aba flutuante e abre `MainActivity`, sem repassar o toque ao app de baixo nem disparar gesto de mídia. Critério: RF019, RN002 e CA014; teste instrumentado de abertura/ocultação e verificação manual do alvo. Depende de T10 e T11.
+- [ ] **T37 — Grade 3 × 2 de atalhos na tela inicial**. Com as três permissões concedidas, substituir o checklist por uma grade fixa de 3 colunas × 2 linhas, mantendo visível o botão iniciar/parar serviço; com permissão pendente, manter o checklist atual. Critério: RF020 e CA015; teste de composição/estado com checklist e grade. Depende de T05, T06 e T09.
+- [ ] **T38 — Seletor de apps e persistência dos atalhos**. Implementar seletor interno de aplicativos instalados e repositório local dos 6 slots, com ícone/nome do app, preenchimento pelo seletor e remoção por **toque longo**; a leitura/gravação não deve bloquear a thread principal. Critério: RF021, RN007 e RNF006; testes unitários do repositório e persistência após reinício do app. Depende de T37.
+- [ ] **T39 — Abrir atalho sem alterar o estado da sobreposição**. Tocar em um slot preenchido deve lançar o app de destino sem expandir a sobreposição nem encerrar o serviço; app desinstalado faz o slot voltar ao estado vazio, pronto para reatribuição. Critério: RF021, RN007 e CA015; teste instrumentado com app de destino instalado e desinstalado. Depende de T38.
+- [ ] **T40 — Disparo do serviço pelo MacroDroid ou similar**. Criar `BroadcastReceiver` exportado que aceita somente broadcasts com token secreto válido, aplica o gate de RF002 e é idempotente quando o serviço já estiver ativo, sem abrir o app; documentar a macro e validar em API 34 e 36. Critério: RF022, RN006, RNF007 e CA016; teste com token válido, inválido e ausente, com e sem permissões. Depende de T09 e T06.
+- [ ] **T41 — Verificação da v1.1**. Executar testes unitários/instrumentados novos e rodar o roteiro manual estacionário cobrindo botão Abrir app, configuração/abertura/limpeza dos 6 atalhos, persistência após reinício e broadcast do MacroDroid com token válido/inválido. Critério: CA014–CA016 verificados, `gradlew.bat testDebugUnitTest` e `connectedDebugAndroidTest` verdes; documentar restrição de segundo plano encontrada no MacroDroid. Depende de T36–T40.
+
+## Fase 9 — v1.2: chamadas na sobreposição (prospectiva)
+
+- [ ] **T42 — Gate de viabilidade de chamadas**. Validar em API 34/36 e aparelho físico se `TelecomManager`/`ANSWER_PHONE_CALLS` permite atender e encerrar chamadas do Telefone, incluindo restrições de papel de discador, e se as ações da notificação do WhatsApp permitem o mesmo via `NotificationListenerService`. Critério: decisão documentada no PRD sobre RF023/RF023.1/RF024/RF025 antes de qualquer implementação; sem viabilidade, manter v1.2 como não objetivo e registrar o motivo. Depende de T07 e T16.
+- [ ] **T43 — Controle de chamada na sobreposição**. Se o gate for favorável, fazer os gestos da sobreposição alternarem temporariamente para controle de chamada enquanto houver chamada recebida ou ativa, com um único toque para atender (chamada tocando) ou encerrar (chamada ativa), feedback háptico e visual próprio, viva voz automático ao atender e restauração dos gestos de mídia e do estado de áudio ao finalizar. Critério: RF023, RF023.1, RF024, RF025, RN008 e RNF008; teste unitário da máquina de estados de chamada e validação manual estacionária. Depende de T42 e T17.
+- [ ] **T44 — Compatibilidade Telefone/WhatsApp e verificação final**. Validar atendimento, encerramento e viva voz com chamadas reais do app Telefone e do WhatsApp, confirmando ausência de captura/armazenamento de áudio e atualizando o PRD com limitações. Critério: CA017; não declarar compatibilidade não validada. Depende de T43.
 
 ## Fora de escopo
 
@@ -61,7 +76,8 @@ Lista derivada de `.agents/PLAN.md` e `docs/PRD.md`. Antes de executar mudanças
 - DataStore de remapeamento/sensibilidade
 - Compatibilidade com API < 34
 - Publicação na Play Store.
+- Atendimento de chamadas pela sobreposição em v1.0/v1.1: v1.2 prospectivo, dependente do gate T42.
 
 ## Dependências entre fases
 
-T01 → T02 → T03 → T04 → T05 → T06 → T07 → T08 → T09 → T10 → T11/T12 → T13 → {T14, T15, T16, T17} → T18 → T24 → {T25, T26, T27, T28} → {T29, T30} → T31 → T32 → T33. T16 depende também de T07; T18 depende de todas as implementações de gesto, mídia e feedback; T24 depende de T13 e T16; T28 depende de T09, T13, T16 e T25; T29 depende de T18 e T25–T28; T30 depende de T18 e T28.
+T01 → T02 → T03 → T04 → T05 → T06 → T07 → T08 → T09 → T10 → T11/T12 → T13 → {T14, T15, T16, T17} → T18 → T24 → {T25, T26, T27, T28} → {T29, T30} → T31 → T32 → T33. T16 depende também de T07; T18 depende de todas as implementações de gesto, mídia e feedback; T24 depende de T13 e T16; T28 depende de T09, T13, T16 e T25; T29 depende de T18 e T25–T28; T30 depende de T18 e T28. Para as versões seguintes: T33 → {T36, T37, T40} → {T38, T39} → T41; T41 → T42 → T43 → T44; T36 depende de T10 e T11; T37 depende de T05, T06 e T09; T38 depende de T37; T39 depende de T38; T40 depende de T09 e T06; T42 depende de T07 e T16; T43 depende de T42 e T17; T44 depende de T43.
