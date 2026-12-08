@@ -50,8 +50,8 @@ Construir do zero um aplicativo Android nativo em Kotlin para API 34+ (com `targ
 21. Adicionar na sobreposição expandida um botão **Abrir app** no canto superior esquerdo, com alvo mínimo 48 × 48 dp, fora da zona de gestos da RN002. O toque oculta a sobreposição, mantém o serviço ativo com a aba flutuante e abre a `MainActivity` (RF019/CA014, T36).
 22. Substituir, na tela inicial, o checklist por uma grade fixa **3 × 2** de atalhos somente após todas as permissões concedidas, mantendo o botão iniciar/parar visível e o checklist para os casos de permissão pendente (RF020/CA015, T37).
 23. Implementar seletor interno de aplicativos instalados e persistência local dos 6 slots, com preenchimento pelo seletor, remoção por **toque longo** com confirmação em modal e abertura do app de destino com expansão da sobreposição, iniciando o serviço quando necessário e sem encerrá-lo; limpar automaticamente o slot quando o app não estiver mais instalado (RF021, RN007, RNF006, CA015, T38/T39).
-24. Expor um `BroadcastReceiver` exportado protegido por token secreto para o MacroDroid ou automatização similar iniciar o serviço, aplicando o gate de permissões e a idempotência; documentar a configuração da macro e validar em API 34 e 36 (RF022, RN006, RNF007, CA016, T40).
-25. Cobrir as novas regras com testes unitários/instrumentados e executar o roteiro manual estacionário da v1.1, incluindo o botão da sobreposição, a grade e o broadcast com token válido/inválido (CA014–CA016, T41).
+24. Expor um `BroadcastReceiver` exportado protegido por token secreto para o MacroDroid ou automatização similar iniciar e encerrar o serviço por ação explícita, aplicando o gate de permissões na inicialização e a idempotência em ambas as operações; documentar a configuração da macro e validar em API 34 e 36 (RF022, RN006, RNF007, CA016, T40).
+25. Cobrir as novas regras com testes unitários/instrumentados e executar o roteiro manual estacionário da v1.1, incluindo o botão da sobreposição, a grade e o broadcast com token válido/inválido nas ações de iniciar e encerrar (CA014–CA016, T41).
 
 ### Fase 9 — v1.2: chamadas na sobreposição (prospectiva)
 
@@ -71,7 +71,7 @@ Construir do zero um aplicativo Android nativo em Kotlin para API 34+ (com `targ
 - `app/src/main/java/<namespace>/feedback/HapticController.kt`, `GestureHud.kt` — resposta tátil e HUD efêmero.
 - `app/src/main/java/<namespace>/quicksettings/ControlTileService.kt` — tile da central de controles.
 - `app/src/main/java/<namespace>/shortcut/` — grade 3 × 2, seletor de apps instalados e repositório local de atalhos (v1.1).
-- `app/src/main/java/<namespace>/macro/MacroDroidStartReceiver.kt` — broadcast exportado com validação de token (v1.1).
+- `app/src/main/java/<namespace>/macro/MacroDroidReceiver.kt` — broadcast exportado com validação de token e ações de iniciar/encerrar (v1.1).
 - `app/src/main/java/<namespace>/call/` — fonte de estado de chamada e controle na sobreposição (v1.2, prospectivo).
 - `app/src/main/res/drawable/` — ícone de launcher e `VectorDrawable`s convertidos dos SVGs Free do Font Awesome.
 - `app/src/test/` e `app/src/androidTest/` — testes unitários e de integração.
@@ -98,5 +98,5 @@ Construir do zero um aplicativo Android nativo em Kotlin para API 34+ (com `targ
 - Risco principal: requisitos de tipo de serviço em primeiro plano e overlay no Android 14/16 precisam de validação técnica e documental antes de depender deles; não assumir que qualquer tipo de FGS é permitido.
 - Limite do RF014: o comando de pausa é confiável nos encerramentos controlados (botão, notificação e revogação detectada); um kill forçado do processo pelo sistema pode não permitir enviá-lo.
 - Segurança de uso: os critérios de uso veicular são objetivos do produto, mas o plano limita os testes a ambiente estacionário/simulação até existir protocolo controlado adequado.
-- v1.1 fixado com o usuário: o botão Abrir app fica no canto superior esquerdo e oculta a sobreposição mantendo serviço e aba; a grade 3 × 2 substitui apenas o checklist, preservando o botão iniciar/parar; tocar em um atalho abre o app de destino e garante a sobreposição expandida, iniciando o serviço quando necessário e sem encerrá-lo; a configuração usa seletor interno de apps instalados com persistência local e remoção por toque longo com confirmação em modal; o MacroDroid ou automatização similar dispara por broadcast exportado com token secreto.
+- v1.1 fixado com o usuário: o botão Abrir app fica no canto superior esquerdo e oculta a sobreposição mantendo serviço e aba; a grade 3 × 2 substitui apenas o checklist, preservando o botão iniciar/parar; tocar em um atalho abre o app de destino e garante a sobreposição expandida, iniciando o serviço quando necessário e sem encerrá-lo; a configuração usa seletor interno de apps instalados com persistência local e remoção por toque longo com confirmação em modal; o MacroDroid ou automatização similar inicia e encerra o serviço por broadcast exportado com token secreto.
 - v1.2 é prospectivo: RF023/RF023.1/RF024/RF025 e T42–T44 só avançam após o gate técnico de chamadas, com troca temporária dos gestos da sobreposição para controle de chamada. Limitações de atendimento programático ou de ações do WhatsApp devem ser registradas no PRD sem declarar compatibilidade não validada.

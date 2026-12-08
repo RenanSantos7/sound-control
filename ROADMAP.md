@@ -28,7 +28,7 @@ Este roadmap reflete as versões de produto definidas no [PRD](docs/PRD.md) (§2
 - [ ] Grade fixa **3 × 2** com 6 atalhos de aplicativos na tela inicial, exibida apenas com as três permissões concedidas e mantendo o botão iniciar/parar.
 - [ ] Seletor interno de apps instalados com persistência local, preenchimento por toque e remoção por toque longo com confirmação.
 - [ ] Abertura do app de destino pelo atalho e expansão da sobreposição, iniciando o serviço quando necessário e sem encerrá-lo; app desinstalado volta o slot ao estado vazio.
-- [ ] Disparo da inicialização do serviço pelo MacroDroid (ou similar) via broadcast exportado protegido por token secreto, com gate de permissões e idempotência.
+- [ ] Disparo da inicialização e do encerramento do serviço pelo MacroDroid (ou similar) via broadcast exportado protegido por token secreto, com ação explícita, gate de permissões na inicialização e idempotência.
 - [ ] Testes unitários e instrumentados das novas regras e validação manual estacionária.
 
 ## v1.2 — Chamadas na sobreposição

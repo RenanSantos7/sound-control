@@ -60,7 +60,7 @@ O escopo descrito nas seções seguintes corresponde ao produto v1.0, em valida�
 | Versão do produto | Escopo | Status |
 |:-----------------:| ------ | ------ |
 | v1.0 | Onboarding, sobreposição, gestos, mídia, feedback, tile e tema escuro. | Em validação final |
-| v1.1 | Botão **Abrir app** na sobreposição, grade **3 × 2** de atalhos de apps e disparo da inicialização pelo MacroDroid. | Planejado |
+| v1.1 | Botão **Abrir app** na sobreposição, grade **3 × 2** de atalhos de apps e disparo da inicialização e do encerramento pelo MacroDroid. | Planejado |
 | v1.2 | Atendimento de chamadas pela sobreposição, com um toque para atender/encerrar, viva voz automático e compatibilidade com Telefone e WhatsApp. | Prospectivo, sujeito a gate técnico |
 
 A numeração de versões do produto é independente da numeração de versões deste documento, registrada em §0.
@@ -69,7 +69,8 @@ A numeração de versões do produto é independente da numeração de versões 
 
 | Papel de Usuário | Permissões e Responsabilidades |
 | ---------------- | ------------------------------ |
-| **Motorista**    | Conceder as permissões de sistema solicitadas (sobreposição sobre outros apps, acesso a notificações e envio de notificações); iniciar e encerrar o serviço pelo app ou pelo tile da central de controles; operar gestos na sobreposição expandida; recolher a sobreposição pela alça lateral ou ao bloquear manualmente a tela, reposicionar verticalmente a aba flutuante e reexpandir a sobreposição; a partir da v1.1, configurar os atalhos da grade, abrir o app pelo botão da sobreposição e, opcionalmente, disparar o serviço por automação externa (MacroDroid). |
+| **Motorista**    | Conceder as permissões de sistema solicitadas (sobreposição sobre outros apps, acesso a notificações e envio de notificações); iniciar e encerrar o serviço pelo app ou pelo tile da central de controles; operar gestos na sobreposição expandida; recolher a sobreposição pela alça lateral ou ao bloquear manualmente a tela, reposicionar verticalmente a aba flutuante e reexpandir a sobreposição; a partir da v1.1, configurar os atalhos da grade e abrir o app pelo botão da sobreposição. |
+| **Automação externa (MacroDroid ou similar)** | A partir da v1.1, configurada pelo motorista para enviar o broadcast exportado da **RN006** com token válido e a ação de iniciar ou encerrar o serviço, sem abrir a interface do app. A inicialização respeita o gate de permissões do motorista (**RF002**) e nunca duplica janelas ou notificação. |
 
 ## 4. Fluxos de Usuário
 
@@ -175,16 +176,30 @@ flowchart TD
 
 ### 4.6 Fluxo de disparo pelo MacroDroid (v1.1)
 
+#### 4.6.1 Iniciar pelo MacroDroid
+
 ```mermaid
 flowchart TD
-    A["Macro no MacroDroid"] --> B["Broadcast com token secreto"]
+    A(["Macro no MacroDroid"]) --> B["Broadcast com token secreto"]
     B --> C{"Token valido?"}
     C -- "Nao" --> D["Ignorar solicitacao"]
     C -- "Sim" --> E{"Permissoes concedidas?"}
     E -- "Nao" --> F["Nao iniciar servico"]
     E -- "Sim" --> G{"Servico ja ativo?"}
-    G -- "Sim" --> H["Manter estado atual, sem duplicar janelas"]
-    G -- "Nao" --> I["Iniciar servico e sobreposicao expandida"]
+    G --> S("Sim")
+    S -->|"Sobreposição recolhida"| H["Expandir sobreposição"]
+    S -->|"Sobreposição exibida"| I["Nada a fazer"]
+    G --> N("Nao") --> J["Iniciar servico e sobreposicao expandida"]
+```
+
+#### 4.6.2 Encerrar pelo MacroDroid
+
+```mermaid
+flowchart TD
+    A(["Macro no MacroDroid"]) --> B["Broadcast com token secreto"]
+    B --> C{"Token valido?"}
+    C -- "Nao" --> D(["Ignorar solicitacao"])
+    C -- "Sim" --> E(["Encerrar serviço"])
 ```
 
 ### 4.7 Fluxo de chamada pela sobreposição (v1.2, prospectivo)
@@ -212,8 +227,8 @@ flowchart LR
 - **RF010** (*Motorista*): Ao reconhecer um arraste horizontal que ultrapasse o limiar mínimo de distância (padrão inicial de **64 dp**), o aplicativo deve acionar **Próxima música** (arraste para a direita) ou **Música anterior** (arraste para a esquerda) na sessão de mídia ativa selecionada conforme **RN001**, disparando exatamente **1 comando por gesto** independentemente de quanto o dedo continue deslizando antes de soltar.
 - **RF011** (*Motorista*): Sempre que um gesto válido for reconhecido ou durante ajuste contínuo de volume, o aplicativo deve exibir um HUD visual efêmero centralizado na sobreposição, com ícones e duração conforme **RF017**.
 - **RF012** (*Motorista*): O aplicativo deve emitir feedback háptico diferenciado conforme **RN004** para cada evento reconhecido (Play, Pause, degrau de volume, limite mínimo/máximo de volume e troca de faixa).
-- **RF013** (*Motorista*): Ao encerrar o serviço pelo botão da tela inicial ou pela ação da notificação persistente, o aplicativo deve remover imediatamente a sobreposição e a aba flutuante da tela, restaurar o comportamento padrão de bloqueio/apagamento da tela e finalizar a notificação persistente.
-- **RF014** (*Motorista*): Ao encerrar o serviço por qualquer caminho — botão da tela inicial, ação da notificação persistente, tile da central de controles, revogação de permissão ou encerramento inesperado —, o aplicativo deve enviar o comando **Pause** à sessão de mídia selecionada conforme **RN001**, desde que seu estado seja `PLAYING`. A remoção das janelas e da notificação não deve depender da resposta do player.
+- **RF013** (*Motorista*): Ao encerrar o serviço pelo botão da tela inicial, pela ação da notificação persistente ou pelo broadcast de **RF022**, o aplicativo deve remover imediatamente a sobreposição e a aba flutuante da tela, restaurar o comportamento padrão de bloqueio/apagamento da tela e finalizar a notificação persistente.
+- **RF014** (*Motorista*): Ao encerrar o serviço por qualquer caminho - botão da tela inicial, ação da notificação persistente, tile da central de controles, broadcast de **RF022**, revogação de permissão ou encerramento inesperado -, o aplicativo deve enviar o comando **Pause** à sessão de mídia selecionada conforme **RN001**, desde que seu estado seja `PLAYING`. A remoção das janelas e da notificação não deve depender da resposta do player.
 - **RF015** (*Motorista*): O aplicativo deve oferecer um **Tile na central de controles rápidos** que alterna (*toggle*) iniciar e parar o serviço sem abrir o app. 
   - **RF015.1**: O tile deve usar o ícone do app;
   - **RF015.2**: No estado inativo, o tile deve exibir o rótulo **"Ativar Sound Control"**;
@@ -234,7 +249,7 @@ flowchart LR
 - **RF019** (*Motorista*, **v1.1**): A sobreposição expandida deve exibir um botão **Abrir app** no **canto superior esquerdo**, com área de toque mínima de **48 dp × 48 dp**, distinto da alça de recolhimento e tratado como exceção explícita à zona de rejeição de borda da RN002. Um toque nesse botão deve **ocultar a sobreposição expandida, manter o serviço ativo com a aba flutuante disponível e abrir a `MainActivity`**, sem encaminhar o toque ao aplicativo subjacente.
 - **RF020** (*Motorista*, **v1.1**): Com as três permissões obrigatórias concedidas, a tela inicial deve substituir o checklist por uma **grade fixa de 3 colunas × 2 linhas (6 slots)** de atalhos de aplicativos, mantendo visível o botão de **iniciar/parar o serviço**. O checklist continua sendo exibido enquanto houver permissão pendente (**RF001**, **RF002**).
 - **RF021** (*Motorista*, **v1.1**): Cada slot da grade deve permitir escolher um aplicativo instalado por meio de um **seletor interno ao app** e persistir a escolha localmente entre reinícios. Um toque em um slot preenchido deve **abrir o aplicativo de destino e garantir a sobreposição expandida**: se o serviço não estiver iniciado, deve iniciá-lo respeitando o gate de **RF002**; se já estiver iniciado, deve expandir a sobreposição. A ação nunca encerra o serviço. Um slot vazio deve abrir o seletor, e um slot preenchido deve oferecer a ação de limpar o atalho após toque longo, com confirmação em modal. Se o aplicativo de um atalho não estiver mais instalado, o slot deve **voltar ao estado vazio**, pronto para receber um novo atalho.
-- **RF022** (*Motorista*, **v1.1**): O aplicativo deve aceitar a inicialização do serviço por um **broadcast exportado** disparado pelo MacroDroid ou similar, contendo um **token secreto** validado antes de qualquer ação. O disparo deve aplicar o mesmo gate de permissões de **RF002**, ser idempotente quando o serviço já estiver ativo e não exigir a abertura da interface do app.
+- **RF022** (*Automação externa*, **v1.1**): O aplicativo deve aceitar, por um **broadcast exportado** disparado pelo MacroDroid ou similar, a **inicialização e o encerramento** do serviço, com uma ação explícita que identifique a operação e um **token secreto** validado antes de qualquer efeito. A inicialização deve aplicar o mesmo gate de permissões de **RF002**; ambas as operações devem ser idempotentes quando o serviço já estiver no estado desejado, coerentes com a remoção das janelas e da notificação (**RNF005**) no encerramento e não devem exigir a abertura da interface do app.
 
 ### Requisitos da v1.2 (prospectivos, sujeitos ao gate técnico T42)
 
@@ -258,7 +273,7 @@ flowchart LR
   - **Troca de faixa (Próxima / Anterior)**: 1 pulso firme único no momento em que o limiar horizontal (**RF010**) for cruzado.
 - **RN005 — Sem salto inicial de volume**: O ajuste contínuo de volume deve sempre partir do nível atual de `STREAM_MUSIC` no instante em que o eixo vertical é travado, sendo proibido mapear a posição absoluta Y da tela para um percentual absoluto de volume.
 
-- **RN006 — Token do disparo externo (v1.1)**: O broadcast de **RF022** só é aceito quando o extra de token corresponder ao valor secreto mantido pelo aplicativo; broadcasts sem token ou com token inválido são ignorados silenciosamente, sem logar o valor e sem iniciar o serviço. A permissão de sobreposição, de acesso a notificações e de postagem de notificações continua obrigatória (**RF002**), e o receptor não abre a interface do app.
+- **RN006 — Token do disparo externo (v1.1)**: O broadcast de **RF022** só é aceito quando o extra de token corresponder ao valor secreto mantido pelo aplicativo; broadcasts sem token ou com token inválido são ignorados silenciosamente, sem logar o valor e sem iniciar ou encerrar o serviço. A permissão de sobreposição, de acesso a notificações e de postagem de notificações continua obrigatória para iniciar (**RF002**), mas não é exigida para encerrar. O receptor não abre a interface do app.
 - **RN007 — Atalhos da grade (v1.1)**: A grade possui exatamente **6 slots** e cada slot armazena no máximo um aplicativo. Se o aplicativo de um atalho não estiver mais instalado, o slot deve ser **limpo automaticamente**, voltando ao estado vazio e podendo receber um novo app; a verificação deve ocorrer quando a grade é exibida. A ação de abrir um atalho inicia o serviço quando ele não estiver ativo e expande a sobreposição quando já estiver, sem nunca encerrá-lo; a remoção do atalho é feita por **toque longo** no slot, com confirmação em modal (**RF021**).
 - **RN008 — Detecção de chamadas (v1.2, prospectivo)**: A origem da chamada deve ser o estado de telefonia do sistema para chamadas do **Telefone** e, se tecnicamente viável, as ações da notificação de chamada do **WhatsApp** via `NotificationListenerService`. O aplicativo não deve capturar, gravar, armazenar nem transmitir áudio ou conteúdo da conversa, utilizando apenas estado de chamada e ações de atendimento/encerramento. Enquanto a chamada estiver ativa, o modo de gestos da sobreposição é temporariamente trocado para controle de chamada (**RF023**) e restaurado para mídia ao finalizar. A validação prévia de viabilidade (**T42**) condiciona a implementação de **RF023** e **RF024**.
 
@@ -297,7 +312,7 @@ flowchart LR
 
 - **CA014** (vinculado a **RF019**, **RN002**): Com a sobreposição expandida, o botão no canto superior esquerdo mede ao menos 48 dp × 48 dp, abre a tela inicial e oculta a sobreposição mantendo o serviço ativo e a aba flutuante disponível; o toque não repassa eventos ao app de baixo e não dispara gesto de mídia.
 - **CA015** (vinculado a **RF020**, **RF021**, **RN007**, **RNF006**): Com as três permissões concedidas, o checklist é substituído por uma grade 3 × 2 com o botão iniciar/parar visível; os 6 slots podem ser preenchidos pelo seletor de apps instalados e limpos por toque longo com confirmação em modal, persistem após reiniciar o app e, ao tocar em um atalho, o app de destino abre e a sobreposição fica expandida, iniciando o serviço quando necessário e sem encerrá-lo; um app desinstalado faz o slot voltar ao estado vazio, pronto para reatribuição, sem travar o app.
-- **CA016** (vinculado a **RF022**, **RN006**, **RNF007**): Um broadcast do MacroDroid com o token correto inicia o serviço e a sobreposição sem abrir o app; com token inválido nada acontece; sem permissões o serviço não inicia; com o serviço já ativo não há duplicação de janelas ou notificação.
+- **CA016** (vinculado a **RF022**, **RN006**, **RNF007**): Um broadcast do MacroDroid com o token correto e a ação de iniciar inicia o serviço e a sobreposição sem abrir o app; com o serviço ativo e a sobreposição recolhida, expande-a; com ela exibida, não altera nada; com a ação de encerrar, o serviço é encerrado e as janelas e a notificação são removidas. Com token inválido ou ausente nada acontece; sem permissões o serviço não inicia; com o serviço já ativo não há duplicação de janelas ou notificação.
 - **CA017** (vinculado a **RF023**, **RF023.1**, **RF024**, **RF025**, **RN008**, **RNF008**, apenas após o gate de **T42**): Com chamadas do Telefone e do WhatsApp, os gestos da sobreposição passam a controlar a chamada; um único toque atende (chamada tocando) ou encerra (chamada ativa) com feedback háptico e visual próprio, e o atendimento ativa viva voz automaticamente. Ao finalizar, os gestos de mídia e o estado anterior de áudio são restaurados, sem captura ou armazenamento de áudio.
 
 ## 9. Análise de Riscos
