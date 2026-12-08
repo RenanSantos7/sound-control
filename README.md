@@ -51,10 +51,10 @@ adb install -r app/build/outputs/apk/release/app-release.apk
 .\gradlew.bat installDebug
 
 # Conceder permissão de sobreposição via ADB (opcional para testes)
-adb shell appops set com.renan.soundcontrol SYSTEM_ALERT_WINDOW allow
+adb shell appops set com.renansantos7.soundcontrol SYSTEM_ALERT_WINDOW allow
 
 # Iniciar o aplicativo no dispositivo
-adb shell am start -n com.renan.soundcontrol/.MainActivity
+adb shell am start -n com.renansantos7.soundcontrol/.MainActivity
 
 # Executar testes unitários
 .\gradlew.bat testDebugUnitTest

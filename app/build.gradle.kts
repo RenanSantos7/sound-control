@@ -4,15 +4,15 @@ plugins {
 }
 
 android {
-    namespace = "com.renan.soundcontrol"
+    namespace = "com.renansantos7.soundcontrol"
     compileSdk = libs.versions.compileSdk.get().toInt()
 
     defaultConfig {
-        applicationId = "com.renan.soundcontrol"
+        applicationId = "com.renansantos7.soundcontrol"
         minSdk = libs.versions.minSdk.get().toInt()
         targetSdk = libs.versions.targetSdk.get().toInt()
         versionCode = 1
-        versionName = "0.1"
+        versionName = "1.0.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
