@@ -46,17 +46,15 @@ app/src/main/java/com/renansantos7/soundcontrol/
 
 ## Compilação, Instalação e Testes
 
-No terminal (Windows):
-
-```powershell
+```sh
 # Compilar o APK de release (assinado para instalação direta)
-.\gradlew.bat assembleRelease
+./gradlew assembleRelease
 
 # Instalar o APK de release via ADB
 adb install -r app/build/outputs/apk/release/app-release.apk
 
 # Compilar e instalar o APK de debug diretamente via Gradle
-.\gradlew.bat installDebug
+./gradlew installDebug
 
 # Conceder permissão de sobreposição via ADB (opcional para testes)
 adb shell appops set com.renansantos7.soundcontrol SYSTEM_ALERT_WINDOW allow
@@ -65,14 +63,16 @@ adb shell appops set com.renansantos7.soundcontrol SYSTEM_ALERT_WINDOW allow
 adb shell am start -n com.renansantos7.soundcontrol/.MainActivity
 
 # Executar testes unitários
-.\gradlew.bat testDebugUnitTest
+./gradlew testDebugUnitTest
 
 # Executar testes instrumentados
-.\gradlew.bat connectedDebugAndroidTest
+./gradlew connectedDebugAndroidTest
 
 # Executar análise estática (lint)
-.\gradlew.bat lint
+./gradlew lint
 ```
+>[!tip]
+>No Windows, use `.\gradlew.bat` ao invés de `./gradlew`.
 
 ## Licença
 

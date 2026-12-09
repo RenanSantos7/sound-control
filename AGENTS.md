@@ -6,7 +6,8 @@ Guia para agentes de IA que trabalham neste repositório.
 
 - `docs/PRD.md` define o produto, os requisitos (RF/RN/RNF) e os critérios de aceite.
 - `.agents/PLAN.md` define as fases, os arquivos previstos e os limites de execução.
-- `.agents/TASKS.md` contem as tarefas derivadas do plano; sou responsável por defini-las e mantê-las atualizadas antes de executar mudanças.
+- `.agents/TASKS.md` contem as tarefas derivadas do plano; o agente é responsável por defini-las, marcar o andamento e mantê-las atualizadas antes de executar mudanças (inclusive quando a tarefa nasce de um bug report em `.agents/bug-reports/`).
+- `.agents/bug-reports/BR<n>.md` registram um bug por arquivo, com o frontmatter como estado consultável; o schema dos campos e os fluxos de entrada, encerramento e consulta estão em `.agents/skills/bug-report/SKILL.md`, que deve ser carregada ao tratar qualquer BR.
 - Em caso de conflito entre este guia e o PRD/plano, prevalecem o PRD e o plano — e este guia deve ser atualizado.
 
 ## Visão geral
