@@ -46,14 +46,19 @@
                 android:value="true" />
         </service>
 
-        <receiver
-            android:name=".macro.MacroDroidReceiver"
-            android:exported="true">
+        <activity
+            android:name=".macro.MacroDroidActivity"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:taskAffinity=""
+            android:theme="@style/Theme.SoundControl.Headless">
             <intent-filter>
                 <action android:name="com.renansantos7.soundcontrol.action.MACRO_START" />
                 <action android:name="com.renansantos7.soundcontrol.action.MACRO_STOP" />
+                <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
-        </receiver>
+        </activity>
 
         <service
             android:name=".media.MediaNotificationListener"
