@@ -22,16 +22,17 @@ Este roadmap reflete as versões de produto definidas no [PRD](docs/PRD.md) (§2
 
 ## v1.1 — Abrir app, toque longo, atalhos e MacroDroid
 
-**Status:** 📋 planejado (Fase 8; T36–T41 e T45–T46 do [plano de tarefas](.agents/TASKS.md)).
+**Status:** 🚧 em validação final. Recursos implementados na tag `v1.1.0`; roteiro manual estacionário (T41) pendente: API 36, aparelho físico com players e app de navegação, borda visual, persistência após reinício, atalhos com serviço ativo e inativo e restrição de segundo plano do MacroDroid.
 
-- [ ] Botão **Abrir app** no canto superior esquerdo da sobreposição, com alvo mínimo de 48 × 48 dp; oculta a sobreposição, mantém serviço e aba e abre o app.
-- [ ] Gesto de **toque longo** na sobreposição exibe modal de confirmação e, se confirmado, encerra o serviço pausando a mídia e removendo janelas e notificação; sem confirmação, nada é disparado.
-- [ ] Borda da sobreposição expandida na cor de destaque do Android (Material You), ausente no estado recolhido.
-- [ ] Grade fixa **3 × 2** com 6 atalhos de aplicativos na tela inicial, exibida apenas com as três permissões concedidas e mantendo o botão iniciar/parar.
-- [ ] Seletor interno de apps instalados com persistência local, preenchimento por toque e remoção por toque longo com confirmação.
-- [ ] Abertura do app de destino pelo atalho e expansão da sobreposição, iniciando o serviço quando necessário e sem encerrá-lo; app desinstalado volta o slot ao estado vazio.
-- [ ] Disparo da inicialização e do encerramento do serviço pelo MacroDroid (ou similar) via activity exportada sem interface e sem token, com ação explícita, gate de permissões na inicialização e idempotência.
-- [ ] Testes unitários e instrumentados das novas regras (botão **Abrir app**, atalhos, toque longo e borda) e validação manual estacionária.
+- [x] Botão **Abrir app** no canto superior esquerdo da sobreposição, com alvo mínimo de 48 × 48 dp; oculta a sobreposição, mantém serviço e aba e abre o app.
+- [x] Gesto de **toque longo** na sobreposição exibe modal de confirmação e, se confirmado, encerra o serviço pausando a mídia e removendo janelas e notificação; sem confirmação, nada é disparado.
+- [x] Borda da sobreposição expandida na cor de destaque do Android (Material You), ausente no estado recolhido.
+- [x] Grade fixa **3 × 2** com 6 atalhos de aplicativos na tela inicial, exibida apenas com as três permissões concedidas e mantendo o botão iniciar/parar.
+- [x] Seletor interno de apps instalados com persistência local, preenchimento por toque e remoção por toque longo com confirmação.
+- [x] Abertura do app de destino pelo atalho e expansão da sobreposição, iniciando o serviço quando necessário e sem encerrá-lo; app desinstalado volta o slot ao estado vazio.
+- [x] Disparo da inicialização e do encerramento do serviço pelo MacroDroid (ou similar) via activity exportada sem interface e sem token, com ação explícita, gate de permissões na inicialização e idempotência.
+- [x] Testes unitários e instrumentados das novas regras (botão **Abrir app**, atalhos, toque longo e borda).
+- [ ] Validação manual estacionária completa (T41).
 
 ## v1.2 — Chamadas na sobreposição
 

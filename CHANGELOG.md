@@ -4,6 +4,22 @@ Todas as mudanças relevantes do projeto são registradas neste arquivo.
 
 O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o versionamento segue o [Semantic Versioning](https://semver.org/lang/pt-BR/). As versões do produto são independentes das versões do [PRD](docs/PRD.md); consulte também o [ROADMAP](ROADMAP.md).
 
+## [1.1.0] - 2026-12-13
+
+### Adicionado
+
+- Botão **Abrir app** no canto superior esquerdo da sobreposição: oculta a sobreposição, mantém o serviço e a aba e abre o app.
+- **Toque longo** na área de gestos (500 ms) abre confirmação para encerrar o serviço, pausando a mídia; cancelar não dispara comandos.
+- Borda da sobreposição expandida na cor de destaque do Android (Material You).
+- Grade **3 × 2** de atalhos na tela inicial, substituindo o checklist após todas as permissões, com seletor de apps instalados, persistência local e remoção por toque longo com confirmação.
+- Abertura de atalho que expande a sobreposição, inicia o serviço quando necessário e nunca o encerra.
+- Controle do serviço pelo MacroDroid ou automação similar, por uma activity exportada sem interface que aceita as ações de iniciar e encerrar.
+
+### Corrigido
+
+- O seletor de apps passou a listar os apps instalados, declarando a consulta de apps lançáveis exigida pelo Android 11+.
+- O seletor deixou de listar o próprio app, Configurações, câmeras, Google Drive, e-mail e o SIM Toolkit.
+
 ## [1.0.0] - 2026-12-08
 
 ### Adicionado
