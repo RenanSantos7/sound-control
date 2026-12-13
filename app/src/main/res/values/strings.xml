@@ -30,6 +30,12 @@
     <string name="tile_label_active">Desativar Sound Control</string>
     <string name="tile_permission_required">Conceda as permissões no app para usar o atalho.</string>
     <string name="permission_denied_message">Permissão de notificações negada. Você pode concedê-la nas configurações do app.</string>
+    <string name="shortcuts_title">Atalhos</string>
+    <string name="shortcut_empty">Adicionar</string>
+    <string name="shortcut_pick_title">Escolher aplicativo</string>
+    <string name="shortcut_remove_title">Remover atalho?</string>
+    <string name="shortcut_remove_message">O atalho de %1$s será removido.</string>
+    <string name="action_remove">Remover</string>
     <string name="notification_channel_name">Media control</string>
     <string name="notification_title">Sound Control is active</string>
     <string name="notification_text">Gestures control media and volume</string>
