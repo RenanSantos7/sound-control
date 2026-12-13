@@ -2,7 +2,7 @@
 
 - **Autores**: Renan Albuquerque Santos
 - **Solicitante**: Renan Albuquerque Santos (Usuário Final / Stakeholder)
-- **Aprovação**: Renan Albuquerque Santos — Aprovado em 2026-12-08
+- **Aprovação**: Renan Albuquerque Santos — Aprovado em 2026-12-08; revisão de escopo aprovada em 2026-12-13
 - **Status**: aprovado
 
 ### Versionamento
@@ -14,7 +14,8 @@
 | 1.2    | 2026-12-05 | Pausa da mídia ao encerrar o serviço        |
 | 1.3    | 2026-12-06 | Tile, tema escuro e ajustes visuais         |
 | 1.4    | 2026-12-08 | Roadmap de produto v1.1 e v1.2              |
-| 1.5    | 2026-12-08 | Aprovação do documento                     |
+| 1.5    | 2026-12-08 | Aprovação do documento                      |
+| 1.6    | 2026-12-13 | Toque longo, borda e renumeração (v1.1)     |
 
 
 ## 1. Resumo Executivo
@@ -55,12 +56,12 @@ O produto consiste em um aplicativo Android nativo (Kotlin), voltado para uso pe
 
 ### 2.4 Roadmap de versões do produto
 
-O escopo descrito nas seções seguintes corresponde ao produto v1.0, em validação final. As versões posteriores ampliam o produto sem alterar as regras de gesto, mídia e sobreposição já definidas:
+O escopo descrito nas seções seguintes corresponde ao produto v1.0, em validação final. As versões posteriores ampliam o produto preservando as regras de gesto, mídia e sobreposição já definidas; a v1.1 acrescenta apenas o toque longo ao reconhecimento de gestos (**RF023**, **RN003**):
 
 | Versão do produto | Escopo | Status |
 |:-----------------:| ------ | ------ |
 | v1.0 | Onboarding, sobreposição, gestos, mídia, feedback, tile e tema escuro. | Em validação final |
-| v1.1 | Botão **Abrir app** na sobreposição, grade **3 × 2** de atalhos de apps e disparo da inicialização e do encerramento pelo MacroDroid. | Planejado |
+| v1.1 | Botão **Abrir app** na sobreposição, **toque longo** com confirmação para encerrar o serviço, borda da sobreposição na cor de destaque do Android, grade **3 × 2** de atalhos de apps e disparo da inicialização e do encerramento pelo MacroDroid. | Planejado |
 | v1.2 | Atendimento de chamadas pela sobreposição, com um toque para atender/encerrar, viva voz automático e compatibilidade com Telefone e WhatsApp. | Prospectivo, sujeito a gate técnico |
 
 A numeração de versões do produto é independente da numeração de versões deste documento, registrada em §0.
@@ -69,7 +70,7 @@ A numeração de versões do produto é independente da numeração de versões 
 
 | Papel de Usuário | Permissões e Responsabilidades |
 | ---------------- | ------------------------------ |
-| **Motorista**    | Conceder as permissões de sistema solicitadas (sobreposição sobre outros apps, acesso a notificações e envio de notificações); iniciar e encerrar o serviço pelo app ou pelo tile da central de controles; operar gestos na sobreposição expandida; recolher a sobreposição pela alça lateral ou ao bloquear manualmente a tela, reposicionar verticalmente a aba flutuante e reexpandir a sobreposição; a partir da v1.1, configurar os atalhos da grade e abrir o app pelo botão da sobreposição. |
+| **Motorista**    | Conceder as permissões de sistema solicitadas (sobreposição sobre outros apps, acesso a notificações e envio de notificações); iniciar e encerrar o serviço pelo app ou pelo tile da central de controles; operar gestos na sobreposição expandida; recolher a sobreposição pela alça lateral ou ao bloquear manualmente a tela, reposicionar verticalmente a aba flutuante e reexpandir a sobreposição; a partir da v1.1, configurar os atalhos da grade, abrir o app pelo botão da sobreposição e encerrar o serviço pelo toque longo com confirmação. |
 | **Automação externa (MacroDroid ou similar)** | A partir da v1.1, configurada pelo motorista para enviar o broadcast exportado da **RN006** com token válido e a ação de iniciar ou encerrar o serviço, sem abrir a interface do app. A inicialização respeita o gate de permissões do motorista (**RF002**) e nunca duplica janelas ou notificação. |
 
 ## 4. Fluxos de Usuário
@@ -100,6 +101,9 @@ flowchart LR
     D -- "Toque simples na aba" --> A
     B -- "Toque na area de gestos" --> E["Executar acao de midia com feedback haptico e HUD efemero"]
     E --> A
+    B -- "Toque longo na area de gestos (v1.1)" --> G["Exibir modal de confirmacao"]
+    G -- "Confirmacao do motorista" --> H["Encerrar servico: pausar midia, remover sobreposicao, aba e notificacao"]
+    G -- "Cancelamento" --> A
     B -- "Toque iniciado na borda do sistema" --> F["Ignorar gesto para nao conflitar com navegacao do Android"]
     F --> A
 ```
@@ -112,6 +116,7 @@ flowchart TD
     B -- "Sim" --> C["Descartar gesto"]
     B -- "Nao" --> D["Aguardar movimento ou Touch UP"]
     D -- "Touch UP antes da deadzone" --> E["Reconhecer toque simples: Play ou Pause"]
+    D -- "Toque mantido por pelo menos 500 ms sem sair da deadzone (v1.1)" --> M["Reconhecer toque longo: abrir modal de confirmacao"]
     D -- "Deslocamento maior que deadzone" --> F{"Eixo dominante inicial"}
     F -- "Vertical" --> G["Travar eixo em Volume Continuo ate Touch UP"]
     G --> H["Ajustar STREAM_MUSIC relativamente e emitir ticks hapticos"]
@@ -226,7 +231,7 @@ flowchart LR
 - **RF009** (*Motorista*): Ao reconhecer um arraste vertical após a *deadzone*, o aplicativo deve ajustar o volume da stream de mídia do sistema (`STREAM_MUSIC`) de forma **contínua e relativa** ao ponto inicial do toque: arrastar para cima aumenta o volume e arrastar para baixo reduz o volume, avançando ou recuando 1 degrau discreto de volume a cada intervalo fixo de deslocamento vertical (padrão inicial de **20 dp** por degrau).
 - **RF010** (*Motorista*): Ao reconhecer um arraste horizontal que ultrapasse o limiar mínimo de distância (padrão inicial de **64 dp**), o aplicativo deve acionar **Próxima música** (arraste para a direita) ou **Música anterior** (arraste para a esquerda) na sessão de mídia ativa selecionada conforme **RN001**, disparando exatamente **1 comando por gesto** independentemente de quanto o dedo continue deslizando antes de soltar.
 - **RF011** (*Motorista*): Sempre que um gesto válido for reconhecido ou durante ajuste contínuo de volume, o aplicativo deve exibir um HUD visual efêmero centralizado na sobreposição, com ícones e duração conforme **RF017**.
-- **RF012** (*Motorista*): O aplicativo deve emitir feedback háptico diferenciado conforme **RN004** para cada evento reconhecido (Play, Pause, degrau de volume, limite mínimo/máximo de volume e troca de faixa).
+- **RF012** (*Motorista*): O aplicativo deve emitir feedback háptico diferenciado conforme **RN004** para cada evento reconhecido (Play, Pause, degrau de volume, limite mínimo/máximo de volume, troca de faixa e toque longo).
 - **RF013** (*Motorista*): Ao encerrar o serviço pelo botão da tela inicial, pela ação da notificação persistente ou pelo broadcast de **RF022**, o aplicativo deve remover imediatamente a sobreposição e a aba flutuante da tela, restaurar o comportamento padrão de bloqueio/apagamento da tela e finalizar a notificação persistente.
 - **RF014** (*Motorista*): Ao encerrar o serviço por qualquer caminho - botão da tela inicial, ação da notificação persistente, tile da central de controles, broadcast de **RF022**, revogação de permissão ou encerramento inesperado -, o aplicativo deve enviar o comando **Pause** à sessão de mídia selecionada conforme **RN001**, desde que seu estado seja `PLAYING`. A remoção das janelas e da notificação não deve depender da resposta do player.
 - **RF015** (*Motorista*): O aplicativo deve oferecer um **Tile na central de controles rápidos** que alterna (*toggle*) iniciar e parar o serviço sem abrir o app. 
@@ -250,20 +255,24 @@ flowchart LR
 - **RF020** (*Motorista*, **v1.1**): Com as três permissões obrigatórias concedidas, a tela inicial deve substituir o checklist por uma **grade fixa de 3 colunas × 2 linhas (6 slots)** de atalhos de aplicativos, mantendo visível o botão de **iniciar/parar o serviço**. O checklist continua sendo exibido enquanto houver permissão pendente (**RF001**, **RF002**).
 - **RF021** (*Motorista*, **v1.1**): Cada slot da grade deve permitir escolher um aplicativo instalado por meio de um **seletor interno ao app** e persistir a escolha localmente entre reinícios. Um toque em um slot preenchido deve **abrir o aplicativo de destino e garantir a sobreposição expandida**: se o serviço não estiver iniciado, deve iniciá-lo respeitando o gate de **RF002**; se já estiver iniciado, deve expandir a sobreposição. A ação nunca encerra o serviço. Um slot vazio deve abrir o seletor, e um slot preenchido deve oferecer a ação de limpar o atalho após toque longo, com confirmação em modal. Se o aplicativo de um atalho não estiver mais instalado, o slot deve **voltar ao estado vazio**, pronto para receber um novo atalho.
 - **RF022** (*Automação externa*, **v1.1**): O aplicativo deve aceitar, por um **broadcast exportado** disparado pelo MacroDroid ou similar, a **inicialização e o encerramento** do serviço, com uma ação explícita que identifique a operação e um **token secreto** validado antes de qualquer efeito. A inicialização deve aplicar o mesmo gate de permissões de **RF002**; ambas as operações devem ser idempotentes quando o serviço já estiver no estado desejado, coerentes com a remoção das janelas e da notificação (**RNF005**) no encerramento e não devem exigir a abertura da interface do app.
+- **RF023** (*Motorista*, **v1.1**): Ao reconhecer um **toque longo** na área válida da sobreposição expandida, conforme o limiar de tempo da **RN003**, o aplicativo deve exibir um modal de confirmação com feedback háptico da **RN004**. Com a confirmação do usuário, o serviço deve ser encerrado conforme **RF014**; com o cancelamento, nenhuma ação de mídia deve ser disparada e a sobreposição deve permanecer no estado anterior ao toque.
+- **RF024** (*Motorista*, **v1.1**): A sobreposição expandida deve exibir uma **borda discreta** na cor de destaque dinâmica do Android (tema Material You, **RF016**), aplicada somente no estado expandido; a aba flutuante mantém o estilo atual e o restante do conteúdo visual permanece como definido em **RNF004**.
 
 ### Requisitos da v1.2 (prospectivos, sujeitos ao gate técnico T42)
 
-- **RF023** (*Motorista*, **v1.2**): Enquanto houver chamada recebida ou em andamento, os gestos na sobreposição devem mudar para controlar chamada, sem exigir interação com o app de telefonia:
-  - **RF023.1**: **um único toque** para **atender** (chamada tocando) ou **encerrar** (chamada ativa), com feedback háptico e visual próprios.
-- **RF024** (*Motorista*, **v1.2**): Toda chamada atendida pelo controle da sobreposição deve ser colocada **automaticamente em viva voz**.
-- **RF025** (*Motorista*, **v1.2**): O comportamento deve ser compatível com chamadas do aplicativo **Telefone** e do **WhatsApp**, observando a regra RN008 e as restrições de plataforma documentadas em §9.
+- **RF025** (*Motorista*, **v1.2**): Enquanto houver chamada recebida ou em andamento, os gestos na sobreposição devem mudar para controlar chamada, sem exigir interação com o app de telefonia:
+  - **RF025.1**: **um único toque** para **atender** (chamada tocando) ou **encerrar** (chamada ativa), com feedback háptico e visual próprios.
+  - **RF025.2**: outros gestos na área de gestos devem ser ignorados, mantendo funcionando a alça de recolhimento (**RF006**), a aba flutuante (**RF007**) e o botão **Abrir app** (**RF019**).
+- **RF026** (*Motorista*, **v1.2**): Toda chamada atendida pelo controle da sobreposição deve ser colocada **automaticamente em viva voz**.
+- **RF027** (*Motorista*, **v1.2**): O comportamento deve ser compatível com chamadas do aplicativo **Telefone** e do **WhatsApp**, observando a regra RN008 e as restrições de plataforma documentadas em §9.
 
 ## 6. Regras de Negócio
 
 - **RN001 — Seleção da sessão de mídia alvo**: Ao executar comandos de reprodução (Play, Pause, Próxima, Anterior), o aplicativo deve consultar as sessões de mídia ativas no sistema e selecionar: (1) a primeira sessão cujo estado atual seja `PLAYING`; caso nenhuma esteja tocando, (2) a sessão mais recente disponível na lista de sessões ativas. Se não houver sessão ativa disponível, nenhuma ação de mídia deve ser disparada e um feedback tátil/visual neutro de indisponibilidade deve ser exibido (sem travar a sobreposição).
 - **RN002 — Rejeição de gestos nas bordas laterais**: Todo evento de toque (`ACTION_DOWN`) cuja coordenada horizontal inicial esteja dentro da zona reservada aos gestos de navegação do sistema (`systemGestureInsets` esquerdo/direito) somada a uma margem de segurança mínima de **28 dp** (aplicando no mínimo **28 dp** de cada borda lateral quando os *insets* retornarem zero) deve ser ignorado pelo detector de gestos da sobreposição, exceto quando o toque ocorrer sobre a alça de recolhimento (**RF006**), sobre a aba flutuante (**RF007**) ou sobre o botão **Abrir app** do canto superior esquerdo (**RF019**).
 - **RN003 — Trava de eixo (*Axis Lock*) e zona morta (*Deadzone*)**:
-  - Movimentos com deslocamento total inferior a **16 dp** entre toque inicial e liberação devem ser tratados como toque simples (**RF008**).
+  - Movimentos com deslocamento total inferior a **16 dp** entre toque inicial e liberação devem ser tratados como toque simples (**RF008**), desde que o toque não seja mantido além do limiar de toque longo.
+  - Um toque mantido por pelo menos **500 ms** na área válida, com deslocamento inferior a **16 dp** e sem abrir a trava de eixo, deve ser tratado como **toque longo** (**RF023**); uma vez reconhecido, o gesto é finalizado, os deslocamentos seguintes são ignorados até o dedo ser levantado e nenhum Play/Pause é disparado.
   - Ao ultrapassar **16 dp** de deslocamento, o aplicativo deve comparar os deslocamentos absolutos vertical (`|Δy|`) e horizontal (`|Δx|`) e travar o gesto exclusivamente no eixo dominante até que o dedo seja retirado da tela, impedindo que oscilações do veículo disparem troca de faixa durante ajuste de volume ou vice-versa.
 - **RN004 — Assinaturas hápticas diferenciadas**:
   - **Retomar reprodução (Play)**: 1 pulso curto e seco.
@@ -271,18 +280,19 @@ flowchart LR
   - **Volume contínuo (degrau intermediário)**: 1 *tick* leve a cada alteração efetiva de nível inteiro de volume.
   - **Limite de volume (0% ou 100%)**: 1 pulso mais intenso ao atingir exatamente o mínimo (0%) ou o máximo (100%), evitando repetição contínua enquanto o dedo permanecer parado no mesmo nível.
   - **Troca de faixa (Próxima / Anterior)**: 1 pulso firme único no momento em que o limiar horizontal (**RF010**) for cruzado.
+  - **Toque longo (v1.1)**: 1 pulso firme no momento em que o modal de confirmação de **RF023** é aberto; a confirmação do encerramento segue os padrões de Pause da **RF014**.
 - **RN005 — Sem salto inicial de volume**: O ajuste contínuo de volume deve sempre partir do nível atual de `STREAM_MUSIC` no instante em que o eixo vertical é travado, sendo proibido mapear a posição absoluta Y da tela para um percentual absoluto de volume.
 
 - **RN006 — Token do disparo externo (v1.1)**: O broadcast de **RF022** só é aceito quando o extra de token corresponder ao valor secreto mantido pelo aplicativo; broadcasts sem token ou com token inválido são ignorados silenciosamente, sem logar o valor e sem iniciar ou encerrar o serviço. A permissão de sobreposição, de acesso a notificações e de postagem de notificações continua obrigatória para iniciar (**RF002**), mas não é exigida para encerrar. O receptor não abre a interface do app.
 - **RN007 — Atalhos da grade (v1.1)**: A grade possui exatamente **6 slots** e cada slot armazena no máximo um aplicativo. Se o aplicativo de um atalho não estiver mais instalado, o slot deve ser **limpo automaticamente**, voltando ao estado vazio e podendo receber um novo app; a verificação deve ocorrer quando a grade é exibida. A ação de abrir um atalho inicia o serviço quando ele não estiver ativo e expande a sobreposição quando já estiver, sem nunca encerrá-lo; a remoção do atalho é feita por **toque longo** no slot, com confirmação em modal (**RF021**).
-- **RN008 — Detecção de chamadas (v1.2, prospectivo)**: A origem da chamada deve ser o estado de telefonia do sistema para chamadas do **Telefone** e, se tecnicamente viável, as ações da notificação de chamada do **WhatsApp** via `NotificationListenerService`. O aplicativo não deve capturar, gravar, armazenar nem transmitir áudio ou conteúdo da conversa, utilizando apenas estado de chamada e ações de atendimento/encerramento. Enquanto a chamada estiver ativa, o modo de gestos da sobreposição é temporariamente trocado para controle de chamada (**RF023**) e restaurado para mídia ao finalizar. A validação prévia de viabilidade (**T42**) condiciona a implementação de **RF023** e **RF024**.
+- **RN008 — Detecção de chamadas (v1.2, prospectivo)**: A origem da chamada deve ser o estado de telefonia do sistema para chamadas do **Telefone** e, se tecnicamente viável, as ações da notificação de chamada do **WhatsApp** via `NotificationListenerService`. O aplicativo não deve capturar, gravar, armazenar nem transmitir áudio ou conteúdo da conversa, utilizando apenas estado de chamada e ações de atendimento/encerramento. Enquanto a chamada estiver ativa, o modo de gestos da sobreposição é temporariamente trocado para controle de chamada (**RF025**) e restaurado para mídia ao finalizar. A validação prévia de viabilidade (**T42**) condiciona a implementação de **RF025**, **RF026** e **RF027**.
 
 ## 7. Requisitos Não-Funcionais
 
 - **RNF001 — Plataforma e compatibilidade**: Desenvolvido em linguagem **Kotlin** nativa para **Android 14+ (API 34 ou superior)**, com `targetSdk` 36, compatível com qualquer aplicativo reprodutor de mídia que exponha sessão padrão de mídia do Android.
 - **RNF002 — Latência de interação**: O intervalo entre o reconhecimento do gesto (toque simples, cruzamento do limiar horizontal ou mudança de degrau vertical) e o disparo conjunto do comando de mídia/volume e do retorno háptico deve ser **≤ 100 ms**.
 - **RNF003 — Estabilidade em longa duração**: O serviço em primeiro plano deve operar continuamente por no mínimo **120 minutos** sem vazamento perceptível de memória e sem interrupção durante a alternância entre estado expandido e aba flutuante.
-- **RNF004 — Consumo visual mínimo sobre o app de fundo**: Quando nenhum gesto estiver em andamento (após o desaparecimento do HUD efêmero de **RF011**), a sobreposição expandida deve exibir apenas o fundo `#B3595959`, a alça discreta de recolhimento e o botão discreto **Abrir app** no canto superior esquerdo (**RF019**), sem texto contínuo ou cards permanentes no centro da tela.
+- **RNF004 — Consumo visual mínimo sobre o app de fundo**: Quando nenhum gesto estiver em andamento (após o desaparecimento do HUD efêmero de **RF011**), a sobreposição expandida deve exibir apenas o fundo `#B3595959`, a borda discreta na cor de destaque (**RF024**), a alça discreta de recolhimento e o botão discreto **Abrir app** no canto superior esquerdo (**RF019**), sem texto contínuo ou cards permanentes no centro da tela. O modal de confirmação da **RF023** é transitório e não conta como card permanente.
 - **RNF005 — Segurança contra travamento de tela**: Caso o serviço seja encerrado inesperadamente ou as permissões necessárias sejam revogadas enquanto em execução, as views de sobreposição/aba devem ser removidas e o estado padrão de tempo limite de tela do sistema deve ser restaurado sem exigir reinicialização do aparelho.
 
 - **RNF006 — Persistência dos atalhos (v1.1)**: A configuração dos até 6 atalhos deve ser armazenada apenas no dispositivo, sem envio a serviços externos e sem depender de uma conta do usuário. A leitura e a gravação não devem bloquear a thread principal.
@@ -313,7 +323,9 @@ flowchart LR
 - **CA014** (vinculado a **RF019**, **RN002**): Com a sobreposição expandida, o botão no canto superior esquerdo mede ao menos 48 dp × 48 dp, abre a tela inicial e oculta a sobreposição mantendo o serviço ativo e a aba flutuante disponível; o toque não repassa eventos ao app de baixo e não dispara gesto de mídia.
 - **CA015** (vinculado a **RF020**, **RF021**, **RN007**, **RNF006**): Com as três permissões concedidas, o checklist é substituído por uma grade 3 × 2 com o botão iniciar/parar visível; os 6 slots podem ser preenchidos pelo seletor de apps instalados e limpos por toque longo com confirmação em modal, persistem após reiniciar o app e, ao tocar em um atalho, o app de destino abre e a sobreposição fica expandida, iniciando o serviço quando necessário e sem encerrá-lo; um app desinstalado faz o slot voltar ao estado vazio, pronto para reatribuição, sem travar o app.
 - **CA016** (vinculado a **RF022**, **RN006**, **RNF007**): Um broadcast do MacroDroid com o token correto e a ação de iniciar inicia o serviço e a sobreposição sem abrir o app; com o serviço ativo e a sobreposição recolhida, expande-a; com ela exibida, não altera nada; com a ação de encerrar, o serviço é encerrado e as janelas e a notificação são removidas. Com token inválido ou ausente nada acontece; sem permissões o serviço não inicia; com o serviço já ativo não há duplicação de janelas ou notificação.
-- **CA017** (vinculado a **RF023**, **RF023.1**, **RF024**, **RF025**, **RN008**, **RNF008**, apenas após o gate de **T42**): Com chamadas do Telefone e do WhatsApp, os gestos da sobreposição passam a controlar a chamada; um único toque atende (chamada tocando) ou encerra (chamada ativa) com feedback háptico e visual próprio, e o atendimento ativa viva voz automaticamente. Ao finalizar, os gestos de mídia e o estado anterior de áudio são restaurados, sem captura ou armazenamento de áudio.
+- **CA017** (vinculado a **RF023**, **RF014**, **RN003**, **RN004**): Manter o dedo pressionado na área central por pelo menos 500 ms, sem arrastar, exibe o modal de confirmação com pulso háptico e **não** dispara Play/Pause ao soltar. Ao confirmar no modal, a mídia em reprodução é pausada e o serviço é encerrado, com remoção da sobreposição, da aba e da notificação; ao cancelar, nenhum comando de mídia é disparado e a sobreposição permanece ativa.
+- **CA018** (vinculado a **RF025** e subitens, **RF026**, **RF027**, **RN008**, **RNF008**, apenas após o gate de **T42**): Com chamadas do Telefone e do WhatsApp, os gestos da sobreposição passam a controlar a chamada; um único toque atende (chamada tocando) ou encerra (chamada ativa) com feedback háptico e visual próprio, e o atendimento ativa viva voz automaticamente. Ao finalizar, os gestos de mídia e o estado anterior de áudio são restaurados, sem captura ou armazenamento de áudio.
+- **CA019** (vinculado a **RF024**, **RF016**, **RNF004**): Com a sobreposição expandida, a borda exibe a cor de destaque dinâmica do Android e permanece discreta, sem cobrir a alça de recolhimento nem o botão **Abrir app** nem contrariar o fundo `#B3595959`; ao recolher para a aba flutuante, a borda desaparece e a aba mantém o estilo atual.
 
 ## 9. Análise de Riscos
 
@@ -327,7 +339,7 @@ flowchart LR
 | Início de FGS a partir do tile da central de controles ser bloqueado por restrições de segundo plano | Média | Médio | Tratar o clique do tile como ação explícita do usuário, validar em API 34 e 36 e manter o fallback de abrir o app quando faltarem permissões. |
 | Início do FGS por broadcast do MacroDroid ser bloqueado pelas restrições de segundo plano do Android 12+ | Alta | Médio | Documentar a macro com o token correto, validar em API 34 e 36 e, se necessário, exigir a permissão de depuração/ADB do MacroDroid ou abrir brevemente o app na macro antes de disparar o broadcast (**RF022**). |
 | Exposição indevida do controle do serviço pelo componente exportado | Baixa | Alto | Restringir o receptor ao token secreto da **RN006**, não registrar logs com o token, não expor dados e revisar o manifesto com `lint` (**RNF007**). |
-| Atendimento programático de chamadas ser bloqueado por permissões ou papéis do sistema | Alta | Alto | Validar `ANSWER_PHONE_CALLS` e eventuais restrições de *default dialer* no gate **T42** antes de implementar **RF023**; manter v1.1 independente dessa funcionalidade. |
+| Atendimento programático de chamadas ser bloqueado por permissões ou papéis do sistema | Alta | Alto | Validar `ANSWER_PHONE_CALLS` e eventuais restrições de *default dialer* no gate **T42** antes de implementar **RF025**; manter v1.1 independente dessa funcionalidade. |
 | Ações de notificação do WhatsApp para chamadas mudarem ou não existirem | Alta | Alto | Tratar a integração como experimental no gate **T42**, sem prometer compatibilidade em v1.1, e limitar-se a detecção/ações expostas pelo sistema (**RN008**). |
 | Ativação automática de viva voz não refletir o estado real do dispositivo | Média | Médio | Validar o estado de áudio após atender em aparelho físico e restaurar o estado anterior ao finalizar, conforme fluxo de §4.7. |
 
