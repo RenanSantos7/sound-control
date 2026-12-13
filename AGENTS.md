@@ -35,7 +35,7 @@ App Android nativo em **Kotlin** para uso pessoal (instalação direta via APK, 
 10. **Toque longo e confirmação** (v1.1): um toque longo na área válida, reconhecido com o limiar de 500 ms da RN003 sem disparar Play/Pause, abre modal de confirmação e, se confirmado, encerra o serviço pausando a mídia (RF023/CA017).
 11. **Borda da sobreposição (v1.1)**: a borda da sobreposição expandida segue a cor de destaque do Android e não aparece no estado recolhido (RF024).
 12. **Grade de atalhos (v1.1)**: após todas as permissões, o checklist dá lugar a uma grade fixa de 3 × 2 atalhos, mantendo o botão iniciar/parar; cada atalho é escolhido em seletor interno de apps instalados, persistido localmente, removido por toque longo com confirmação e abre o app de destino garantindo a sobreposição expandida, iniciando o serviço quando necessário e sem encerrá-lo (RF020/RF021/RN007).
-13. **MacroDroid** (v1.1): o MacroDroid ou automatização similar inicia e encerra o serviço por broadcast exportado protegido por token secreto, com ação explícita, gate de permissões na inicialização e idempotência em ambas as operações (RF022/RN006/RNF007).
+13. **MacroDroid** (v1.1): o MacroDroid ou automatização similar inicia e encerra o serviço por uma activity exportada sem interface e sem token, com ações explícitas, gate de permissões na inicialização e idempotência em ambas as operações (RF022/RN006/RNF007).
 14. **Chamadas (prospectivo)** (v1.2): com chamada recebida ou ativa, os gestos da sobreposição mudam temporariamente para controle de chamada, com um único toque para atender/encerrar, feedback háptico e visual próprio, viva voz automático ao atender e restauração dos gestos de mídia e do áudio ao finalizar; compatibilidade desejada com Telefone e WhatsApp (RF025/RF025.1/RF025.2/RF026/RF027). Só implementar após o gate técnico **T42**; usar apenas estado/ações de chamada, sem captura nem armazenamento de áudio (RN008/RNF008). Não declarar compatibilidade não validada.
 
 ## 5. Estrutura prevista
@@ -50,7 +50,7 @@ app/src/main/java/<namespace>/
 ├── feedback/                # HapticController.kt, GestureHud.kt
 ├── quicksettings/           # ControlTileService.kt — tile da central de controles (RF015)
 ├── shortcut/                # ShortcutRepository.kt, AppPicker.kt — grade 3 × 2 de atalhos (v1.1)
-├── macro/                   # MacroDroidReceiver.kt — broadcast com token e ações iniciar/encerrar (v1.1)
+├── macro/                   # MacroDroidActivity.kt — activity exportada sem interface com ações iniciar/encerrar (v1.1)
 └── call/                    # CallStateSource.kt, CallOverlayController.kt — v1.2, prospectivo
 app/src/main/res/drawable/   # ícone de launcher e VectorDrawables do Font Awesome
 app/src/test/                # testes unitários
