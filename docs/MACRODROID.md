@@ -11,7 +11,7 @@ Os broadcasts devem conter a ação e o extra abaixo:
 | Iniciar | `com.renansantos7.soundcontrol.action.MACRO_START` |
 | Encerrar | `com.renansantos7.soundcontrol.action.MACRO_STOP` |
 
-O extra obrigatório é `com.renansantos7.soundcontrol.extra.MACRO_TOKEN` (tipo texto), com o token secreto exibido na seção **Automação externa** da tela inicial do app. O token é gerado no dispositivo na primeira abertura e nunca sai dele. Se o token for regenerado ou o app for reinstalado sem backup, copie o valor novamente para a macro.
+O extra obrigatório é `com.renansantos7.soundcontrol.extra.MACRO_TOKEN` (tipo texto), com o token secreto. O token não é exibido na interface do app. O processo de provisionamento do token ainda não foi definido e esta documentação será atualizada quando ele for implementado.
 
 Broadcasts sem token ou com token inválido são ignorados silenciosamente (RN006).
 
@@ -26,7 +26,7 @@ Broadcasts sem token ou com token inválido são ignorados silenciosamente (RN00
 1. Crie uma macro com o gatilho desejado (por exemplo, conexão Bluetooth do carro).
 2. Adicione a ação **Enviar Intent** (ou equivalente de *broadcast* explícito) com o alvo **Broadcast Receiver**.
 3. Em **Ação**, informe `com.renansantos7.soundcontrol.action.MACRO_START` para iniciar ou `com.renansantos7.soundcontrol.action.MACRO_STOP` para encerrar.
-4. Em **Extras**, adicione um extra do tipo texto com a chave `com.renansantos7.soundcontrol.extra.MACRO_TOKEN` e o token copiado do app.
+4. Em **Extras**, adicione um extra do tipo texto com a chave `com.renansantos7.soundcontrol.extra.MACRO_TOKEN` e o valor do token provisionado (passo a definir).
 5. Crie uma segunda macro, se desejar, para a operação oposta.
 
 Os nomes exatos dos campos variam conforme a versão do MacroDroid; siga a mesma semântica de ação, extra e alvo.
