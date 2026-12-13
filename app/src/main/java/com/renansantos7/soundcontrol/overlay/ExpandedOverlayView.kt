@@ -18,13 +18,15 @@ import com.renansantos7.soundcontrol.gesture.GestureSources
 class ExpandedOverlayView(context: Context) : FrameLayout(context), GestureSources {
     var onTouchConsumed: (x: Float, y: Float, action: Int) -> Unit = { _, _, _ -> }
     var onCollapseRequested: () -> Unit = {}
+    var onOpenAppRequested: () -> Unit = {}
     val hud = GestureHudView(context)
 
     init {
+        val density = resources.displayMetrics.density
         val blocker = View(context).apply {
             background = GradientDrawable().apply {
                 setColor(Color.argb(0x80, 0x0, 0x0, 0x0))
-                setStroke(8, 0xFF6750A4.toInt())
+                setStroke((BORDER_WIDTH_DP * density).toInt().coerceAtLeast(2), accentColor())
             }
             setOnTouchListener { _, event ->
                 onTouchConsumed(event.x, event.y, event.actionMasked)
@@ -37,7 +39,8 @@ class ExpandedOverlayView(context: Context) : FrameLayout(context), GestureSourc
             LayoutParams(WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.MATCH_PARENT),
         )
 
-        val handleSize = (HANDLE_DP * resources.displayMetrics.density).toInt()
+        val targetSize = (MIN_TOUCH_DP * density).toInt()
+        val margin = (BUTTON_MARGIN_DP * density).toInt()
         val handle = ImageView(context).apply {
             setImageResource(R.drawable.fa_chevron_down)
             imageTintList = ColorStateList.valueOf(Color.WHITE)
@@ -49,10 +52,32 @@ class ExpandedOverlayView(context: Context) : FrameLayout(context), GestureSourc
                 true
             }
         }
-        addView(handle, LayoutParams(handleSize, handleSize, Gravity.TOP or Gravity.END))
+        addView(handle, LayoutParams(targetSize, targetSize, Gravity.TOP or Gravity.END))
+
+        val openApp = ImageView(context).apply {
+            setImageResource(R.drawable.fa_arrow_up_right_from_square)
+            imageTintList = ColorStateList.valueOf(OPEN_APP_TINT)
+            scaleType = ImageView.ScaleType.CENTER
+            contentDescription = context.getString(R.string.action_open_app)
+            setOnClickListener { onOpenAppRequested() }
+            setOnTouchListener { view, event ->
+                if (event.actionMasked == MotionEvent.ACTION_UP) view.performClick()
+                true
+            }
+        }
+        addView(
+            openApp,
+            LayoutParams(targetSize, targetSize, Gravity.TOP or Gravity.START).apply {
+                leftMargin = margin
+                topMargin = margin
+            },
+        )
 
         hud.attach(this)
     }
+
+    /** Material You accent used by the expanded border (RF024). */
+    private fun accentColor(): Int = context.getColor(android.R.color.system_accent1_500)
 
     fun animateIn(durationMs: Long = 150L) {
         alpha = 0f
@@ -83,7 +108,10 @@ class ExpandedOverlayView(context: Context) : FrameLayout(context), GestureSourc
     }
 
     companion object {
-        private const val HANDLE_DP = 64f
+        private const val MIN_TOUCH_DP = 48f
+        private const val BUTTON_MARGIN_DP = 8f
+        private const val BORDER_WIDTH_DP = 2f
+        private const val OPEN_APP_TINT = 0xE6FFFFFF.toInt()
 
         fun layoutParams(): WindowManager.LayoutParams = WindowManager.LayoutParams(
             WindowManager.LayoutParams.MATCH_PARENT,

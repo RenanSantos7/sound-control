@@ -15,6 +15,7 @@ class AndroidHapticController(context: Context) : HapticController {
             HapticPattern.LIMIT -> VibrationEffect.createOneShot(80, VibrationEffect.DEFAULT_AMPLITUDE)
             HapticPattern.TRACK_CHANGE -> VibrationEffect.createOneShot(50, VibrationEffect.DEFAULT_AMPLITUDE)
             HapticPattern.NEUTRAL -> VibrationEffect.createOneShot(15, VibrationEffect.DEFAULT_AMPLITUDE)
+            HapticPattern.LONG_PRESS -> VibrationEffect.createOneShot(60, VibrationEffect.DEFAULT_AMPLITUDE)
         }
         vibrator?.vibrate(effect)
     }

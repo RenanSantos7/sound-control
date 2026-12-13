@@ -60,4 +60,45 @@ class GestureInterpreterTest {
         assertTrue(interpreter.onMove(480f, 500f).isEmpty())
         assertEquals(listOf(GestureAction.PreviousTrack), interpreter.onMove(430f, 500f))
     }
+
+    @Test
+    fun holdInsideDeadzoneRequestsStopWithoutPlayPauseOnRelease() {
+        interpreter.onDown(x = 500f, y = 500f, viewWidthPx = width, edgeInsetsPx = noInsets)
+
+        assertEquals(listOf(GestureAction.RequestServiceStop), interpreter.onHoldTimeout())
+        assertTrue(interpreter.onUp().isEmpty())
+    }
+
+    @Test
+    fun movementAfterLongPressIsIgnored() {
+        interpreter.onDown(x = 500f, y = 500f, viewWidthPx = width, edgeInsetsPx = noInsets)
+        interpreter.onHoldTimeout()
+
+        assertTrue(interpreter.onMove(500f, 300f).isEmpty())
+        assertTrue(interpreter.onUp().isEmpty())
+    }
+
+    @Test
+    fun holdAfterAxisLockDoesNotRequestStop() {
+        interpreter.onDown(x = 500f, y = 500f, viewWidthPx = width, edgeInsetsPx = noInsets)
+        interpreter.onMove(500f, 520f)
+
+        assertTrue(interpreter.axisLocked)
+        assertTrue(interpreter.onHoldTimeout().isEmpty())
+    }
+
+    @Test
+    fun holdOnRejectedEdgeDoesNotRequestStop() {
+        interpreter.onDown(x = 20f, y = 500f, viewWidthPx = width, edgeInsetsPx = noInsets)
+
+        assertTrue(interpreter.onHoldTimeout().isEmpty())
+    }
+
+    @Test
+    fun longPressIsRecognizedOnlyOncePerGesture() {
+        interpreter.onDown(x = 500f, y = 500f, viewWidthPx = width, edgeInsetsPx = noInsets)
+
+        assertEquals(listOf(GestureAction.RequestServiceStop), interpreter.onHoldTimeout())
+        assertTrue(interpreter.onHoldTimeout().isEmpty())
+    }
 }

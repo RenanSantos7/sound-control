@@ -6,4 +6,5 @@ data class GestureConfig(
     val deadzoneDp: Float = 16f,
     val trackThresholdDp: Float = 64f,
     val volumeStepDp: Float = 40f,
+    val longPressMs: Long = 500L,
 )

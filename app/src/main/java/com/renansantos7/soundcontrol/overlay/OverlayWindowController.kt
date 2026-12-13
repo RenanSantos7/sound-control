@@ -8,6 +8,7 @@ import android.view.WindowManager
 import com.renansantos7.soundcontrol.feedback.HapticController
 import com.renansantos7.soundcontrol.gesture.GestureConfig
 import com.renansantos7.soundcontrol.gesture.GestureCoordinator
+import com.renansantos7.soundcontrol.gesture.HandlerHoldScheduler
 import com.renansantos7.soundcontrol.media.MediaController
 import com.renansantos7.soundcontrol.media.VolumeController
 
@@ -16,15 +17,19 @@ class OverlayWindowController(
     private val media: MediaController,
     private val volume: VolumeController,
     private val haptics: HapticController,
+    private val onOpenAppRequested: () -> Unit = {},
+    private val onStopConfirmed: () -> Unit = {},
 ) {
     private val windowManager: WindowManager = context.getSystemService(WindowManager::class.java)
     private var expandedView: ExpandedOverlayView? = null
     private var tabView: FloatingTabView? = null
     private var tabParams: WindowManager.LayoutParams? = null
+    private var confirmDialog: StopConfirmationDialog? = null
     private val pendingToRemove = HashSet<View>()
 
     fun showExpanded() {
         hideTabImmediate()
+        dismissConfirmation()
         if (expandedView != null) return
         val view = ExpandedOverlayView(context)
         val coordinator = GestureCoordinator(
@@ -34,9 +39,15 @@ class OverlayWindowController(
             volume = volume,
             haptics = haptics,
             hud = view.hud,
+            holds = HandlerHoldScheduler(),
+            onStopRequested = { showStopConfirmation() },
         )
         view.onTouchConsumed = coordinator::onTouch
         view.onCollapseRequested = { collapse() }
+        view.onOpenAppRequested = {
+            collapse()
+            onOpenAppRequested()
+        }
         windowManager.addView(view, ExpandedOverlayView.layoutParams())
         expandedView = view
         view.animateIn(TRANSITION_DURATION_MS)
@@ -45,6 +56,7 @@ class OverlayWindowController(
 
     fun collapse() {
         val viewToCollapse = expandedView ?: return
+        dismissConfirmation()
         expandedView = null
         showTab()
         animateOutAndRemove(viewToCollapse)
@@ -54,6 +66,28 @@ class OverlayWindowController(
     fun hide() {
         hideImmediate()
         Log.d(TAG, "overlay removed")
+    }
+
+    private fun showStopConfirmation() {
+        if (confirmDialog != null) return
+        val dialog = StopConfirmationDialog(context).apply {
+            onConfirm = {
+                dismissConfirmation()
+                onStopConfirmed()
+            }
+            onCancel = { dismissConfirmation() }
+        }
+        windowManager.addView(dialog, StopConfirmationDialog.layoutParams())
+        confirmDialog = dialog
+        dialog.animateIn(TRANSITION_DURATION_MS)
+        Log.d(TAG, "stop confirmation shown")
+    }
+
+    private fun dismissConfirmation() {
+        val dialog = confirmDialog ?: return
+        confirmDialog = null
+        dialog.animate().cancel()
+        runCatching { windowManager.removeViewImmediate(dialog) }
     }
 
     private fun showTab() {
@@ -118,6 +152,7 @@ class OverlayWindowController(
     }
 
     private fun hideImmediate() {
+        dismissConfirmation()
         expandedView?.let { view ->
             view.animate().cancel()
             pendingToRemove.remove(view)

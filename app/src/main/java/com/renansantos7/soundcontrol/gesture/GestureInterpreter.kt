@@ -12,6 +12,11 @@ class GestureInterpreter(private val config: GestureConfig) {
     private var volumeAnchorY = 0f
     private var volumeStepsSent = 0
     private var trackCommandSent = false
+    private var longPressConsumed = false
+
+    /** Whether the gesture already locked on an axis, which disables the long press. */
+    val axisLocked: Boolean
+        get() = axis != null
 
     fun onDown(x: Float, y: Float, viewWidthPx: Int, edgeInsetsPx: Pair<Int, Int>) {
         reset()
@@ -27,7 +32,7 @@ class GestureInterpreter(private val config: GestureConfig) {
     }
 
     fun onMove(x: Float, y: Float): List<GestureAction> {
-        if (!active || rejected) return emptyList()
+        if (!active || rejected || longPressConsumed) return emptyList()
         val dx = x - startX
         val dy = y - startY
 
@@ -56,9 +61,24 @@ class GestureInterpreter(private val config: GestureConfig) {
         }
     }
 
+    /**
+     * Called when the hold threshold elapses. A long press is recognized only while the touch
+     * is still inside the deadzone, so the gesture is finalized and later movement or the
+     * release must not produce any media action.
+     */
+    fun onHoldTimeout(): List<GestureAction> {
+        if (!active || rejected || axis != null || longPressConsumed) return emptyList()
+        longPressConsumed = true
+        return listOf(GestureAction.RequestServiceStop)
+    }
+
     fun onUp(): List<GestureAction> {
         if (!active) return emptyList()
-        val result = if (!rejected && axis == null) listOf(GestureAction.TogglePlayPause) else emptyList()
+        val result = if (!rejected && axis == null && !longPressConsumed) {
+            listOf(GestureAction.TogglePlayPause)
+        } else {
+            emptyList()
+        }
         reset()
         return result
     }
@@ -69,6 +89,7 @@ class GestureInterpreter(private val config: GestureConfig) {
         axis = null
         volumeStepsSent = 0
         trackCommandSent = false
+        longPressConsumed = false
     }
 
     private enum class Axis { VERTICAL, HORIZONTAL }

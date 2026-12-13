@@ -25,13 +25,18 @@ class GestureCoordinatorTest {
         override fun systemGestureInsetsPx(): Pair<Int, Int> = 0 to 0
     }
 
-    private fun coordinator() = GestureCoordinator(
+    private fun coordinator(
+        holds: HoldScheduler = HoldScheduler.NoOp,
+        onStop: () -> Unit = {},
+    ) = GestureCoordinator(
         sources = sources,
         config = GestureConfig(density = 1f),
         media = media,
         volume = volume,
         haptics = haptics,
         hud = hud,
+        holds = holds,
+        onStopRequested = onStop,
     )
 
     @Test
@@ -86,6 +91,72 @@ class GestureCoordinatorTest {
         coordinator.onTouch(500f, 500f, TouchAction.UP)
 
         assertEquals(listOf(false), hud.setHolds)
+    }
+
+    @Test
+    fun longPressRequestsStopWithHapticAndNoMediaCommand() {
+        val holds = FakeHolds()
+        var stopRequests = 0
+        val coordinator = coordinator(holds = holds) { stopRequests++ }
+
+        coordinator.onTouch(500f, 500f, TouchAction.DOWN)
+        holds.fire()
+        coordinator.onTouch(500f, 500f, TouchAction.UP)
+
+        assertEquals(1, stopRequests)
+        assertEquals(listOf(HapticPattern.LONG_PRESS), haptics.patterns)
+        assertEquals(emptyList<MediaCommand>(), media.commands)
+    }
+
+    @Test
+    fun releaseBeforeHoldThresholdCancelsLongPress() {
+        val holds = FakeHolds()
+        var stopRequests = 0
+        val coordinator = coordinator(holds = holds) { stopRequests++ }
+
+        coordinator.onTouch(500f, 500f, TouchAction.DOWN)
+        coordinator.onTouch(500f, 500f, TouchAction.UP)
+
+        assertEquals(0, holds.firedCount)
+        assertEquals(0, stopRequests)
+        assertEquals(listOf(MediaCommand.TogglePlayPause), media.commands)
+    }
+
+    @Test
+    fun axisLockCancelsScheduledLongPress() {
+        val holds = FakeHolds()
+        var stopRequests = 0
+        val coordinator = coordinator(holds = holds) { stopRequests++ }
+
+        coordinator.onTouch(500f, 500f, TouchAction.DOWN)
+        coordinator.onTouch(500f, 520f, TouchAction.MOVE)
+        coordinator.onTouch(500f, 480f, TouchAction.MOVE)
+        holds.fire()
+
+        assertEquals(0, holds.firedCount)
+        assertEquals(0, stopRequests)
+        assertEquals(listOf(1), volume.steps)
+    }
+
+    private class FakeHolds : HoldScheduler {
+        private var pending: (() -> Unit)? = null
+        var firedCount = 0
+            private set
+
+        override fun schedule(delayMs: Long, action: () -> Unit) {
+            pending = action
+        }
+
+        override fun cancel() {
+            pending = null
+        }
+
+        fun fire() {
+            val action = pending ?: return
+            pending = null
+            firedCount++
+            action()
+        }
     }
 
     private class FakeMedia(var available: Boolean = true) : MediaController {

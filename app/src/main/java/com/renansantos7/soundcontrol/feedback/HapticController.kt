@@ -11,4 +11,5 @@ enum class HapticPattern {
     LIMIT,
     TRACK_CHANGE,
     NEUTRAL,
+    LONG_PRESS,
 }

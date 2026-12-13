@@ -14,25 +14,34 @@ import com.renansantos7.soundcontrol.media.VolumeController
 
 class GestureCoordinator(
     private val sources: GestureSources,
-    config: GestureConfig,
+    private val config: GestureConfig,
     private val media: MediaController,
     private val volume: VolumeController,
     private val haptics: HapticController,
     private val hud: GestureHud,
+    private val holds: HoldScheduler = HoldScheduler.NoOp,
+    private val onStopRequested: () -> Unit = {},
 ) {
     private val interpreter = GestureInterpreter(config)
     private var volumeHoldActive = false
 
     fun onTouch(x: Float, y: Float, action: Int) {
         when (action) {
-            TouchAction.DOWN -> interpreter.onDown(
-                x = x,
-                y = y,
-                viewWidthPx = sources.viewWidthPx(),
-                edgeInsetsPx = sources.systemGestureInsetsPx(),
-            )
-            TouchAction.MOVE -> interpreter.onMove(x, y).forEach(::apply)
+            TouchAction.DOWN -> {
+                interpreter.onDown(
+                    x = x,
+                    y = y,
+                    viewWidthPx = sources.viewWidthPx(),
+                    edgeInsetsPx = sources.systemGestureInsetsPx(),
+                )
+                holds.schedule(config.longPressMs) { onHoldTimeout() }
+            }
+            TouchAction.MOVE -> {
+                if (interpreter.axisLocked) holds.cancel()
+                interpreter.onMove(x, y).forEach(::apply)
+            }
             TouchAction.UP -> {
+                holds.cancel()
                 interpreter.onUp().forEach(::apply)
                 if (volumeHoldActive) {
                     hud.setHold(false)
@@ -42,11 +51,19 @@ class GestureCoordinator(
         }
     }
 
+    private fun onHoldTimeout() {
+        interpreter.onHoldTimeout().forEach(::apply)
+    }
+
     private fun apply(action: GestureAction) {
         when (action) {
             GestureAction.TogglePlayPause -> applyMedia(MediaCommand.TogglePlayPause)
             GestureAction.NextTrack -> applyMedia(MediaCommand.Next)
             GestureAction.PreviousTrack -> applyMedia(MediaCommand.Previous)
+            GestureAction.RequestServiceStop -> {
+                haptics.emit(HapticPattern.LONG_PRESS)
+                onStopRequested()
+            }
             is GestureAction.AdjustVolume -> {
                 val result = volume.adjust(action.steps)
                 if (result.appliedSteps != 0) {

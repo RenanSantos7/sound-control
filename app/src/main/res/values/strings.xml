@@ -15,6 +15,11 @@
     <string name="action_stop_service">Parar serviço</string>
     <string name="action_collapse">Recolher sobreposição</string>
     <string name="action_expand">Reabrir sobreposição</string>
+    <string name="action_open_app">Abrir app</string>
+    <string name="stop_confirmation_title">Encerrar Sound Control?</string>
+    <string name="stop_confirmation_message">A mídia em reprodução será pausada e a sobreposição e a aba serão removidas.</string>
+    <string name="action_cancel">Cancelar</string>
+    <string name="action_confirm_stop">Encerrar</string>
     <string name="hud_play">Reproduzir</string>
     <string name="hud_pause">Pausar</string>
     <string name="hud_next">Próxima faixa</string>
