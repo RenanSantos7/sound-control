@@ -23,6 +23,7 @@ class InstalledAppsProvider(private val context: Context) {
         return resolved
             .mapNotNull { info -> info.activityInfo?.applicationInfo }
             .distinctBy { it.packageName }
+            .filter { it.packageName != context.packageName }
             .map { app ->
                 InstalledApp(
                     packageName = app.packageName,
