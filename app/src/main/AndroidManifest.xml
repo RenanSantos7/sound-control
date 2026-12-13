@@ -46,6 +46,15 @@
                 android:value="true" />
         </service>
 
+        <receiver
+            android:name=".macro.MacroDroidReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="com.renansantos7.soundcontrol.action.MACRO_START" />
+                <action android:name="com.renansantos7.soundcontrol.action.MACRO_STOP" />
+            </intent-filter>
+        </receiver>
+
         <service
             android:name=".media.MediaNotificationListener"
             android:exported="true"

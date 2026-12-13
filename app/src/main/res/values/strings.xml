@@ -36,6 +36,9 @@
     <string name="shortcut_remove_title">Remover atalho?</string>
     <string name="shortcut_remove_message">O atalho de %1$s será removido.</string>
     <string name="action_remove">Remover</string>
+    <string name="automation_title">Automação externa</string>
+    <string name="automation_description">Use este token no broadcast do MacroDroid para iniciar ou encerrar o serviço sem abrir o app.</string>
+    <string name="automation_token">Token: %1$s</string>
     <string name="notification_channel_name">Media control</string>
     <string name="notification_title">Sound Control is active</string>
     <string name="notification_text">Gestures control media and volume</string>

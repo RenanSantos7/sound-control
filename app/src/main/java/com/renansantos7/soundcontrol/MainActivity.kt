@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -55,6 +56,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.renansantos7.soundcontrol.macro.MacroTokenStore
 import com.renansantos7.soundcontrol.permission.SystemPermissionState
 import com.renansantos7.soundcontrol.service.ControlForegroundService
 import com.renansantos7.soundcontrol.service.NotificationFactory
@@ -71,6 +73,7 @@ import kotlinx.coroutines.withContext
 class MainActivity : ComponentActivity() {
     private val shortcutRepository: ShortcutRepository by lazy { ShortcutRepository.create(this) }
     private val installedApps: InstalledAppsProvider by lazy { InstalledAppsProvider(this) }
+    private val macroTokens: MacroTokenStore by lazy { MacroTokenStore(this) }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -206,6 +209,7 @@ class MainActivity : ComponentActivity() {
                             ),
                         )
                     }
+                    AutomationSection(token = remember { macroTokens.token() })
                 }
             }
         }
@@ -394,6 +398,31 @@ private fun ShortcutSlotCard(
                     textAlign = TextAlign.Center,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun AutomationSection(token: String) {
+    Card(modifier = Modifier.fillMaxWidth()) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Text(
+                text = stringResource(R.string.automation_title),
+                style = MaterialTheme.typography.titleMedium,
+            )
+            Text(
+                text = stringResource(R.string.automation_description),
+                style = MaterialTheme.typography.bodySmall,
+            )
+            SelectionContainer {
+                Text(
+                    text = stringResource(R.string.automation_token, token),
+                    style = MaterialTheme.typography.bodySmall,
                 )
             }
         }
