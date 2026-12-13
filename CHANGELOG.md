@@ -4,7 +4,7 @@ Todas as mudanças relevantes do projeto são registradas neste arquivo.
 
 O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o versionamento segue o [Semantic Versioning](https://semver.org/lang/pt-BR/). As versões do produto são independentes das versões do [PRD](docs/PRD.md); consulte também o [ROADMAP](ROADMAP.md).
 
-## [1.1.0] - 2026-12-13
+## \[1.1.0] - 2026-12-13
 
 ### Adicionado
 
@@ -20,7 +20,7 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 - O seletor de apps passou a listar os apps instalados, declarando a consulta de apps lançáveis exigida pelo Android 11+.
 - O seletor deixou de listar o próprio app, Configurações, câmeras, Google Drive, e-mail e o SIM Toolkit.
 
-## [1.0.0] - 2026-12-08
+## \[1.0.0] - 2026-12-08
 
 ### Adicionado
 

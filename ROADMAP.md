@@ -45,6 +45,8 @@ Este roadmap reflete as versões de produto definidas no [PRD](docs/PRD.md) (§2
 - [ ] Compatibilidade com chamadas do Telefone e do WhatsApp.
 - [ ] Restauração dos gestos de mídia e do estado de áudio ao finalizar.
 - [ ] Testes e validação em ambiente controlado, sem captura ou armazenamento de áudio.
+- [ ] Colocar apps de música e de mapas à frente dos demais na lista de apps da grade.
+- [ ] Campo de pesquisa na lista de apps da grade.
 
 ## Fora de escopo
 
