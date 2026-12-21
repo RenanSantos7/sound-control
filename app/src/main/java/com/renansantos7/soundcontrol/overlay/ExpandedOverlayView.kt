@@ -110,7 +110,7 @@ class ExpandedOverlayView(context: Context) : FrameLayout(context), GestureSourc
     companion object {
         private const val MIN_TOUCH_DP = 48f
         private const val BUTTON_MARGIN_DP = 8f
-        private const val BORDER_WIDTH_DP = 2f
+        private const val BORDER_WIDTH_DP = 4f
         private const val OPEN_APP_TINT = 0xE6FFFFFF.toInt()
 
         fun layoutParams(): WindowManager.LayoutParams = WindowManager.LayoutParams(
