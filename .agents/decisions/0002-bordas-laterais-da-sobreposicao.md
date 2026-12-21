@@ -1,7 +1,7 @@
 # 0002 — Bordas laterais da sobreposição não aparecem no moto g86 5G
 
 - Data: 2026-12-20
-- Status: decidida (aumentar a espessura); valor final e implementação pendentes
+- Status: implementada (4 dp); verificação visual com a película pendente
 
 ## Problema
 
@@ -18,7 +18,7 @@ No moto g86 5G, com a sobreposição expandida, a borda da sobreposição não a
 
 Aumentar a espessura da borda da sobreposição expandida, para que ela sobreviva a uma moldura de película comum. A espessura é uma constante isolada para calibração.
 
-- Valor final ainda não definido. Proposta inicial: 4 dp.
+- Valor final: 4 dp. Medido no G86: 11 px por lado (450 dpi), contra 5 px antes.
 - Manter a borda na cor de destaque do Android e fora da alça de recolher e do botão Abrir app.
 
 ## Consequências e verificação
