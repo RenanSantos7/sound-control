@@ -20,10 +20,10 @@ class ShortcutRepository(
     fun clear(slot: Int) = save(slot, null)
 
     /** Loads every slot and clears the ones whose app is no longer installed (RN007). */
-    fun loadClearingMissing(installedPackages: Set<String>): List<String?> =
+    fun loadClearingMissing(isInstalled: (String) -> Boolean): List<String?> =
         (0 until SLOT_COUNT).map { slot ->
             val packageName = read(slot)
-            if (packageName != null && packageName !in installedPackages) {
+            if (packageName != null && !isInstalled(packageName)) {
                 write(slot, null)
                 null
             } else {

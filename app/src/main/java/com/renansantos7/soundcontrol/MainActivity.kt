@@ -2,6 +2,7 @@ package com.renansantos7.soundcontrol
 
 import android.Manifest
 import android.content.Intent
+import android.graphics.drawable.Drawable
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
@@ -104,7 +105,8 @@ class MainActivity : ComponentActivity() {
         var checklist by remember { mutableStateOf(readChecklist()) }
         var notificationDenied by remember { mutableStateOf(false) }
         var shortcuts by remember { mutableStateOf(List(ShortcutRepository.SLOT_COUNT) { null as String? }) }
-        var apps by remember { mutableStateOf<List<InstalledApp>>(emptyList()) }
+        var slotApps by remember { mutableStateOf<Map<String, InstalledApp>>(emptyMap()) }
+        var pickerApps by remember { mutableStateOf<List<InstalledApp>?>(null) }
         var pickerSlot by remember { mutableStateOf<Int?>(null) }
         var removalSlot by remember { mutableStateOf<Int?>(null) }
         val running by ServiceStateHolder.running.collectAsStateWithLifecycle()
@@ -136,11 +138,19 @@ class MainActivity : ComponentActivity() {
 
         LaunchedEffect(checklist.allGranted) {
             if (!checklist.allGranted) return@LaunchedEffect
-            val installed = withContext(Dispatchers.IO) { installedApps.launchable() }
-            apps = installed
-            shortcuts = withContext(Dispatchers.IO) {
-                shortcutRepository.loadClearingMissing(installed.map { it.packageName }.toSet())
+            val (loadedShortcuts, loadedApps) = withContext(Dispatchers.IO) {
+                val loaded = shortcutRepository.loadClearingMissing { installedApps.isInstalled(it) }
+                val resolved = loaded.filterNotNull().mapNotNull { installedApps.resolve(it) }
+                loaded to resolved.associateBy { it.packageName }
             }
+            shortcuts = loadedShortcuts
+            slotApps = loadedApps
+        }
+
+        LaunchedEffect(pickerSlot) {
+            if (pickerSlot == null) return@LaunchedEffect
+            pickerApps = null
+            pickerApps = withContext(Dispatchers.IO) { installedApps.launchable() }
         }
 
         Scaffold { innerPadding ->
@@ -185,7 +195,8 @@ class MainActivity : ComponentActivity() {
                 } else {
                     ShortcutSection(
                         slots = shortcuts,
-                        apps = apps,
+                        slotApps = slotApps,
+                        loadIcon = { packageName -> installedApps.icon(packageName) },
                         onEmptyClick = { slot -> pickerSlot = slot },
                         onFilledClick = { slot ->
                             if (!openShortcut(slot, shortcuts, running)) {
@@ -212,10 +223,12 @@ class MainActivity : ComponentActivity() {
 
         pickerSlot?.let { slot ->
             AppPickerDialog(
-                apps = apps,
+                apps = pickerApps.orEmpty(),
+                loadIcon = { packageName -> installedApps.icon(packageName) },
                 onPick = { app ->
                     pickerSlot = null
                     shortcuts = shortcuts.toMutableList().also { it[slot] = app.packageName }
+                    slotApps = slotApps + (app.packageName to app)
                     scope.launch(Dispatchers.IO) { shortcutRepository.save(slot, app.packageName) }
                 },
                 onDismiss = { pickerSlot = null },
@@ -224,7 +237,7 @@ class MainActivity : ComponentActivity() {
 
         removalSlot?.let { slot ->
             val packageName = shortcuts.getOrNull(slot)
-            val label = apps.firstOrNull { it.packageName == packageName }?.label ?: packageName.orEmpty()
+            val label = slotApps[packageName]?.label ?: packageName.orEmpty()
             AlertDialog(
                 onDismissRequest = { removalSlot = null },
                 title = { Text(stringResource(R.string.shortcut_remove_title)) },
@@ -328,7 +341,8 @@ private fun PermissionChecklist(
 @Composable
 private fun ShortcutSection(
     slots: List<String?>,
-    apps: List<InstalledApp>,
+    slotApps: Map<String, InstalledApp>,
+    loadIcon: (String) -> Drawable?,
     onEmptyClick: (Int) -> Unit,
     onFilledClick: (Int) -> Unit,
     onFilledLongClick: (Int) -> Unit,
@@ -343,9 +357,10 @@ private fun ShortcutSection(
                 for (column in 0 until COLUMNS) {
                     val slot = row * COLUMNS + column
                     val packageName = slots.getOrNull(slot)
-                    val app = apps.firstOrNull { it.packageName == packageName }
+                    val app = packageName?.let { slotApps[it] }
                     ShortcutSlotCard(
                         app = app,
+                        loadIcon = loadIcon,
                         onClick = { if (app == null) onEmptyClick(slot) else onFilledClick(slot) },
                         onLongClick = { if (app != null) onFilledLongClick(slot) },
                         modifier = Modifier.weight(1f),
@@ -360,6 +375,7 @@ private fun ShortcutSection(
 @Composable
 private fun ShortcutSlotCard(
     app: InstalledApp?,
+    loadIcon: (String) -> Drawable?,
     onClick: () -> Unit,
     onLongClick: () -> Unit,
     modifier: Modifier = Modifier,
@@ -386,7 +402,7 @@ private fun ShortcutSlotCard(
                     style = MaterialTheme.typography.bodySmall,
                 )
             } else {
-                AppIcon(app = app, size = 40.dp)
+                AppIcon(app = app, size = 40.dp, loadIcon = loadIcon)
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
                     text = app.label,

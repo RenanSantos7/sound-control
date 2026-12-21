@@ -1,5 +1,6 @@
 package com.renansantos7.soundcontrol.shortcut
 
+import android.graphics.drawable.Drawable
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -24,6 +25,7 @@ import com.renansantos7.soundcontrol.R
 @Composable
 fun AppPickerDialog(
     apps: List<InstalledApp>,
+    loadIcon: (String) -> Drawable?,
     onPick: (InstalledApp) -> Unit,
     onDismiss: () -> Unit,
 ) {
@@ -44,7 +46,7 @@ fun AppPickerDialog(
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        AppIcon(app = app, size = 32.dp)
+                        AppIcon(app = app, size = 32.dp, loadIcon = loadIcon)
                         Column {
                             Text(
                                 text = app.label,

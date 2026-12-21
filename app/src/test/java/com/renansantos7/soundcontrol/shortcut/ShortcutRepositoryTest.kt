@@ -62,10 +62,24 @@ class ShortcutRepositoryTest {
         repository.save(0, "com.example.installed")
         repository.save(1, "com.example.removed")
 
-        val loaded = repository.loadClearingMissing(setOf("com.example.installed"))
+        val loaded = repository.loadClearingMissing { it == "com.example.installed" }
 
         assertEquals("com.example.installed", loaded[0])
         assertEquals(null, loaded[1])
         assertEquals(null, backend[1])
+    }
+
+    @Test
+    fun onlySavedSlotsAreCheckedForInstallation() {
+        val repository = repository()
+        repository.save(2, "com.example.saved")
+        val checked = mutableListOf<String>()
+
+        repository.loadClearingMissing { packageName ->
+            checked += packageName
+            true
+        }
+
+        assertEquals(listOf("com.example.saved"), checked)
     }
 }
