@@ -22,7 +22,7 @@ Este roadmap reflete as versões de produto definidas no [PRD](docs/PRD.md) (§2
 
 ## v1.1 — Abrir app, toque longo, atalhos e MacroDroid
 
-**Status:** 🚧 em validação final. Recursos implementados na tag `v1.1.0`; roteiro manual estacionário (T41) pendente: API 36, aparelho físico com players e app de navegação, borda visual, persistência após reinício, atalhos com serviço ativo e inativo e restrição de segundo plano do MacroDroid.
+**Status:** 🚧 em validação final. Recursos implementados na tag `v1.1.0`, com correção do carregamento da grade na tag `v1.1.1`; roteiro manual estacionário (T41) pendente: API 36, aparelho físico com players e app de navegação, borda visual, persistência após reinício, atalhos com serviço ativo e inativo e restrição de segundo plano do MacroDroid.
 
 - [x] Botão **Abrir app** no canto superior esquerdo da sobreposição, com alvo mínimo de 48 × 48 dp; oculta a sobreposição, mantém serviço e aba e abre o app.
 - [x] Gesto de **toque longo** na sobreposição exibe modal de confirmação e, se confirmado, encerra o serviço pausando a mídia e removendo janelas e notificação; sem confirmação, nada é disparado.

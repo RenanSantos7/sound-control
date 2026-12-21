@@ -4,6 +4,12 @@ Todas as mudanças relevantes do projeto são registradas neste arquivo.
 
 O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o versionamento segue o [Semantic Versioning](https://semver.org/lang/pt-BR/). As versões do produto são independentes das versões do [PRD](docs/PRD.md); consulte também o [ROADMAP](ROADMAP.md).
 
+## \[1.1.1] - 2026-12-20
+
+### Corrigido
+
+- A grade de atalhos passou a carregar apenas os apps dos slots salvos, e a lista completa só é lida ao abrir o seletor; os ícones são carregados sob demanda. Com isso, a grade fica totalmente carregada em até 300 ms a partir do primeiro frame da tela no moto g86 5G (CA020).
+
 ## \[1.1.0] - 2026-12-13
 
 ### Adicionado
