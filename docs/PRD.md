@@ -17,6 +17,8 @@
 | 1.5    | 2026-12-08 | Aprovação do documento                      |
 | 1.6    | 2026-12-13 | Toque longo, borda e renumeração (v1.1)     |
 | 1.7    | 2026-12-13 | Automação por activity exportada sem token (v1.1) |
+| 1.8    | 2026-12-20 | Critério de carregamento da grade de atalhos (CA020) |
+| 1.9    | 2026-12-20 | CA020 passa a contar a partir do primeiro frame da tela |
 
 
 ## 1. Resumo Executivo
@@ -327,6 +329,7 @@ flowchart LR
 - **CA017** (vinculado a **RF023**, **RF014**, **RN003**, **RN004**): Manter o dedo pressionado na área central por pelo menos 500 ms, sem arrastar, exibe o modal de confirmação com pulso háptico e **não** dispara Play/Pause ao soltar. Ao confirmar no modal, a mídia em reprodução é pausada e o serviço é encerrado, com remoção da sobreposição, da aba e da notificação; ao cancelar, nenhum comando de mídia é disparado e a sobreposição permanece ativa.
 - **CA018** (vinculado a **RF025** e subitens, **RF026**, **RF027**, **RN008**, **RNF008**, apenas após o gate de **T42**): Com chamadas do Telefone e do WhatsApp, os gestos da sobreposição passam a controlar a chamada; um único toque atende (chamada tocando) ou encerra (chamada ativa) com feedback háptico e visual próprio, e o atendimento ativa viva voz automaticamente. Ao finalizar, os gestos de mídia e o estado anterior de áudio são restaurados, sem captura ou armazenamento de áudio.
 - **CA019** (vinculado a **RF024**, **RF016**, **RNF004**): Com a sobreposição expandida, a borda exibe a cor de destaque dinâmica do Android e permanece discreta, sem cobrir a alça de recolhimento nem o botão **Abrir app** nem contrariar o fundo `#B3595959`; ao recolher para a aba flutuante, a borda desaparece e a aba mantém o estilo atual.
+- **CA020** (vinculado a **RF020**, **RF021**, **RNF006**): Ao iniciar o app a frio com a grade 3 × 2 exibida, a partir do primeiro frame da tela, todos os slots configurados, com ícone e nome dos apps, devem estar totalmente carregados em até **300 ms**, em todas as execuções medidas no moto g86 5G e no emulador API 34; a grade não carrega ícones de apps fora dos slots salvos.
 
 ## 9. Análise de Riscos
 

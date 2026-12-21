@@ -71,6 +71,13 @@ Lista derivada de `.agents/PLAN.md` e `docs/PRD.md`. Antes de executar mudanças
 - [ ] **T43 — Controle de chamada na sobreposição**. Se o gate for favorável, fazer os gestos da sobreposição alternarem temporariamente para controle de chamada enquanto houver chamada recebida ou ativa, com um único toque para atender (chamada tocando) ou encerrar (chamada ativa), feedback háptico e visual próprio, viva voz automático ao atender e restauração dos gestos de mídia e do estado de áudio ao finalizar. Critério: RF025, RF025.1, RF025.2, RF026, RF027, RN008 e RNF008; teste unitário da máquina de estados de chamada e validação manual estacionária. Depende de T42 e T17.
 - [ ] **T44 — Compatibilidade Telefone/WhatsApp e verificação final**. Validar atendimento, encerramento e viva voz com chamadas reais do app Telefone e do WhatsApp, confirmando ausência de captura/armazenamento de áudio e atualizando o PRD com limitações. Critério: CA018; não declarar compatibilidade não validada. Depende de T43.
 
+## Fase 10 — Correções pós v1.1
+
+Derivadas da decisão `.agents/decisions/0001-grade-de-atalhos-carregamento-lento.md` (definitiva).
+
+- [x] **T47 — Corrigir o carregamento da grade de atalhos**. Carregar na grade somente os pacotes dos slots salvos; carregar a lista completa de apps apenas ao abrir o `AppPickerDialog`; carregar ícones de forma preguiçosa ou com cache em memória. Critério: a grade não consulta nem carrega ícones de apps fora dos slots salvos, há testes unitários do carregamento e o CA020 é atendido. Depende de T37 e T38.
+- [ ] **T48 — Medir a correção da grade de atalhos** (andamento: medição no G86 concluída, 40 a 110 ms a partir do primeiro frame; pendente no emulador API 34 e medição antes da correção). Medir a inicialização a frio, antes e depois de T47, no moto g86 5G e no emulador API 34, com pelo menos três execuções por aparelho. Critério: CA020 verificado em todas as execuções medidas, com o tempo antes e depois registrados na decisão 0001. CA020 mede a partir do primeiro frame da tela. Depende de T47.
+
 ## Fora de escopo
 
 - Auto-início por Bluetooth
@@ -82,4 +89,4 @@ Lista derivada de `.agents/PLAN.md` e `docs/PRD.md`. Antes de executar mudanças
 
 ## Dependências entre fases
 
-T01 → T02 → T03 → T04 → T05 → T06 → T07 → T08 → T09 → T10 → T11/T12 → T13 → {T14, T15, T16, T17} → T18 → T24 → {T25, T26, T27, T28} → {T29, T30} → T31 → T32 → T33. T16 depende também de T07; T18 depende de todas as implementações de gesto, mídia e feedback; T24 depende de T13 e T16; T28 depende de T09, T13, T16 e T25; T29 depende de T18 e T25–T28; T30 depende de T18 e T28. Para as versões seguintes: T33 → {T36, T37, T40} → {T38, T39} → {T45, T46} → T41 → T42 → T43 → T44; T36 depende de T10 e T11; T37 depende de T05, T06 e T09; T38 depende de T37; T39 depende de T38; T40 depende de T09 e T06; T41 depende de T36–T40 e T45–T46; T45 depende de T14 e T17; T46 depende de T10 e T25; T42 depende de T07 e T16; T43 depende de T42 e T17; T44 depende de T43.
+T01 → T02 → T03 → T04 → T05 → T06 → T07 → T08 → T09 → T10 → T11/T12 → T13 → {T14, T15, T16, T17} → T18 → T24 → {T25, T26, T27, T28} → {T29, T30} → T31 → T32 → T33. T16 depende também de T07; T18 depende de todas as implementações de gesto, mídia e feedback; T24 depende de T13 e T16; T28 depende de T09, T13, T16 e T25; T29 depende de T18 e T25–T28; T30 depende de T18 e T28. Para as versões seguintes: T33 → {T36, T37, T40} → {T38, T39} → {T45, T46} → T41 → T42 → T43 → T44; T36 depende de T10 e T11; T37 depende de T05, T06 e T09; T38 depende de T37; T39 depende de T38; T40 depende de T09 e T06; T41 depende de T36–T40 e T45–T46; T45 depende de T14 e T17; T46 depende de T10 e T25; T42 depende de T07 e T16; T43 depende de T42 e T17; T44 depende de T43. Correções: T47 depende de T37 e T38; T48 depende de T47.

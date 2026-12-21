@@ -61,6 +61,11 @@ Construir do zero um aplicativo Android nativo em Kotlin para API 34+ (com `targ
 29. Com chamada ativa, fazer os gestos da sobreposição alternarem temporariamente para controle de chamada, com **um toque** para atender/encerrar, feedback háptico e visual próprio e viva voz automático ao atender; ao finalizar, restaurar os gestos de mídia e o estado anterior de áudio, desde que o gate anterior seja favorável (RF025/RF025.1/RF025.2/RF026/RF027, RN008, T43).
 30. Validar chamadas reais do Telefone e do WhatsApp em ambiente controlado, confirmando ausência de captura/armazenamento de áudio e atualizando o PRD com as limitações encontradas (RN008, RNF008, CA018, T44).
 
+### Fase 10 — Correções pós v1.1
+
+31. Corrigir o atraso de cerca de 1 s no preenchimento da grade de atalhos (decisão 0001): carregar na grade somente os pacotes dos slots salvos, carregar a lista completa de apps apenas ao abrir o `AppPickerDialog` e carregar ícones de forma preguiçosa ou com cache em memória (T47).
+32. Medir a inicialização a frio antes e depois da correção, no moto g86 5G e no emulador API 34, verificando o CA020 (grade totalmente carregada em até 300 ms a partir do primeiro frame da tela), e registrar o resultado na decisão 0001 (T48).
+
 ## Arquivos previstos
 
 - `settings.gradle.kts`, `build.gradle.kts`, `gradle/libs.versions.toml`, `gradle/wrapper/` — configuração inicial e versões reproduzíveis.
